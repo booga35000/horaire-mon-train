@@ -1,0 +1,875 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Mon Train">
+<meta name="theme-color" content="#FFDDB5">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon-180.png">
+<link rel="manifest" href="manifest.json">
+<title>Mon Train</title>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Next:wght@500..800&family=Outfit:wght@600..800&display=swap">
+<style>
+* { -webkit-font-smoothing: antialiased }
+.matin { --ciel1: #FFDDB5; --ciel2: #FFC890; --ciel3: #FFAF78; --ciel4: #FFAF78; --soleil: #F4583A; --reflet: #F4583A; --loin: #3E7F86; --eau: #8CC7CB; --ecume: #C7E6E2; --toit: #17343A; --mur1: #C9482F; --mur1b: #A93A24; --porte1: #FFDDB5; --mur2: #F3EAD8; --mur2b: #D9CDB4; --porte2: #2F7F86; --mur3: #2F7F86; --mur3b: #256A70; --porte3: #FFC890; --barque: #17464C; --herbe: #1F6A62; --tronc: #5B2E22; --pin1: #12494A; --pin2: #1B5A55; --ombre: #2C6468; --lumiere: #FFDDB5; --vigne: #1F6A62; --rang: #5BA48C; --corps: #FFF4E2; --bande: #F4583A; --vitre: #17343A; --roue: #0B2A2F; --rail: #FFDDB5; --sol: #0F3A40; --encre: #122B30; --clair: #FFF6E9; --ligne: #FFC890 }
+.soir { --ciel1: #2A2160; --ciel2: #54307A; --ciel3: #97407F; --ciel4: #E2646F; --soleil: #FFB65C; --reflet: #FFB65C; --loin: #3A2468; --eau: #5A3F8C; --ecume: #8A6BB8; --toit: #1B1238; --mur1: #8E3A5C; --mur1b: #752E4B; --porte1: #FFC26B; --mur2: #C9A9C8; --mur2b: #AD8CB0; --porte2: #4A2C6E; --mur3: #4F4390; --mur3b: #41377A; --porte3: #FFC26B; --barque: #1B1238; --herbe: #33205A; --tronc: #1B1238; --pin1: #231645; --pin2: #2C1C52; --ombre: #1B1238; --lumiere: #FFC26B; --vigne: #33205A; --rang: #6A3A7C; --corps: #F6E9F2; --bande: #E2646F; --vitre: #FFD58A; --roue: #0D081F; --rail: #E2646F; --sol: #17102F; --encre: #FFF6EE; --clair: #FFF6EE; --ligne: #FFC26B }
+.pluie { --ciel1: #D3DCE0; --ciel2: #BCC9CF; --ciel3: #A5B5BD; --ciel4: #A5B5BD; --soleil: none; --reflet: none; --loin: #5F757D; --eau: #8A9FA8; --ecume: #B4C3CA; --toit: #26353C; --mur1: #8D5A50; --mur1b: #774A41; --porte1: #D3DCE0; --mur2: #DDE1DF; --mur2b: #C3CAC9; --porte2: #5A7580; --mur3: #5A7580; --mur3b: #4B646E; --porte3: #D3DCE0; --barque: none; --herbe: #46605F; --tronc: #3E3431; --pin1: #2F4549; --pin2: #3A5355; --ombre: #3B4C54; --lumiere: #F0D9A6; --vigne: #46605F; --rang: #7A928F; --corps: #F1F5F6; --bande: #7F939C; --vitre: #26353C; --roue: #16232A; --rail: #D3DCE0; --sol: #22323A; --encre: #16242A; --clair: #F6F9FA; --ligne: #D3DCE0 }
+.etat-heure { --etat: #07784A; --etat-texte: #FFFFFF; --bouton: #46DB9A; --bouton-texte: #06281B }
+.soir.etat-heure { --etat: #4FE3A0; --etat-texte: #06281B; --bouton: #46DB9A; --bouton-texte: #06281B }
+.etat-retard { --etat: #D2451A; --etat-texte: #FFFFFF; --bouton: #FF8E70; --bouton-texte: #2E0B04 }
+.soir.etat-retard { --etat: #FF8E70; --etat-texte: #2E0B04; --bouton: #FF8E70; --bouton-texte: #2E0B04 }
+.etat-supprime { --etat: #BD1019; --etat-texte: #FFFFFF; --bouton: #CC2228; --bouton-texte: #FFFFFF }
+.etat-neutre { --etat: var(--encre); --etat-texte: var(--ciel1); --bouton: var(--ligne); --bouton-texte: var(--sol) }
+.soir.etat-neutre { --etat: var(--encre); --etat-texte: var(--ciel1); --bouton: var(--ligne); --bouton-texte: var(--sol) }
+.ecran { position:relative; width:440px; height:var(--h,956px); zoom:var(--z,1); margin:0 auto; box-sizing:border-box; overflow:hidden; background:var(--sol); color:var(--encre); font-family:'Atkinson Hyperlegible Next',system-ui,sans-serif }
+.paysage { position:absolute; left:0; top:0 }
+.contenu { position:relative; height:100%; box-sizing:border-box; display:flex; flex-direction:column; justify-content:space-between; padding:max(60px, env(safe-area-inset-top)) 24px max(30px, env(safe-area-inset-bottom)) }
+.entete { display:flex; align-items:center; justify-content:space-between; margin-right:-10px }
+.gare { display:flex; align-items:center; gap:8px; font-size:22px; font-weight:700 }
+.icone { width:48px; height:48px; border:0; background:transparent; color:inherit; display:grid; place-items:center }
+.titre { margin:0; font-size:25px; font-weight:700; line-height:1.2 }
+.bloc { display:block }
+.compte { display:flex; align-items:baseline; gap:14px; margin:12px 0 0 -10px; color:var(--etat); font-family:Outfit,system-ui,sans-serif; font-variant-numeric:tabular-nums }
+.minutes { font-size:238px; font-weight:700; line-height:.76; letter-spacing:-.045em }
+.min { font-size:58px; font-weight:700; line-height:1; letter-spacing:-.02em }
+.mot { display:flex; align-items:flex-end; height:181px; margin:12px 0 0 -6px; color:var(--etat); font-family:Outfit,system-ui,sans-serif; font-variant-numeric:tabular-nums; font-size:130px; font-weight:700; line-height:1; letter-spacing:-.03em; white-space:nowrap }
+.mot-long { font-size:82px; letter-spacing:-.02em; word-spacing:.06em }
+.depart { display:flex; align-items:center; gap:10px; margin-top:14px; min-height:36px; white-space:nowrap }
+.habituelle { font-size:23px; font-weight:600; font-family:Outfit,system-ui,sans-serif; font-variant-numeric:tabular-nums }
+.heure { font-size:36px; font-weight:700; line-height:1; font-family:Outfit,system-ui,sans-serif; font-variant-numeric:tabular-nums }
+.etiquette { background:var(--etat); color:var(--etat-texte); border-radius:99px; padding:4px 13px; font-size:21px; font-weight:700 }
+.voie { font-size:23px; font-weight:800 }
+.direction { margin:6px 0 0; font-size:21px; font-weight:600; line-height:1.25 }
+.bas { color:var(--clair); display:flex; flex-direction:column; gap:14px; min-height:302px }
+.infos { margin-bottom:auto }
+.trait { display:flex; align-items:center; color:var(--ligne); margin-bottom:6px }
+.segment { flex:1; height:5px; background:currentColor; border-radius:3px }
+.point { width:18px; height:18px; border-radius:50%; box-sizing:border-box; border:5px solid currentColor }
+.fait { background:currentColor }
+.arrets { list-style:none; display:flex; margin:0; padding:0 }
+.arret { flex:1 }
+.g { text-align:left }
+.m { text-align:center }
+.d { text-align:right }
+.arret-heure { font-size:29px; font-weight:700; line-height:1.15; font-family:Outfit,system-ui,sans-serif; font-variant-numeric:tabular-nums }
+.arret-nom { font-size:20px; font-weight:600; line-height:1.2 }
+.consigne { margin:10px 0 0; font-size:21px; font-weight:600; line-height:1.25 }
+.num { font-family:Outfit,system-ui,sans-serif; font-variant-numeric:tabular-nums }
+.planb { display:flex; align-items:center; gap:12px; text-align:left; border:0; border-radius:18px; padding:10px 14px 11px 16px; font:inherit; background:var(--bouton); color:var(--bouton-texte) }
+.planb-texte { flex:1; display:block }
+.planb-petit { display:block; font-size:20px; font-weight:600; line-height:1.2 }
+.planb-grand { display:block; font-size:23px; font-weight:800; line-height:1.2 }
+.menu { display:flex; gap:4px; background:rgba(255,255,255,.14); border-radius:18px; padding:4px }
+.onglet { flex:1; height:48px; border:0; border-radius:14px; font:inherit; font-size:21px; font-weight:600; background:transparent; color:var(--clair) }
+.actif { font-weight:800; background:var(--clair); color:var(--sol) }
+.feuille { box-sizing:border-box; background:var(--sol); color:var(--clair); border-radius:32px 32px 0 0; padding:26px 24px 34px; display:flex; flex-direction:column; gap:16px }
+.feuille-corps { display:flex; flex-direction:column; gap:16px }
+.feuille-titre { margin:0; font-size:32px; font-weight:800; line-height:1.1 }
+.option { background:rgba(255,255,255,.1); border-radius:20px; padding:16px 18px 18px }
+.option-titre { margin:0 0 10px; font-size:24px; font-weight:800; line-height:1.2 }
+.etapes { list-style:none; margin:0; padding:0; display:flex; flex-direction:column; gap:9px }
+.etape { display:flex; gap:14px; align-items:baseline; font-size:21px; font-weight:600; line-height:1.2 }
+.etape-heure { flex:0 0 74px; font-size:26px; font-weight:700; color:var(--ligne); font-family:Outfit,system-ui,sans-serif; font-variant-numeric:tabular-nums }
+.petit { margin:0; font-size:20px; font-weight:500; line-height:1.35 }
+.action { flex:1; min-height:58px; border:0; border-radius:18px; font:inherit; font-size:22px; font-weight:800; background:var(--clair); color:var(--sol) }
+.action2 { background:rgba(255,255,255,.14); color:var(--clair) }
+.actions { display:flex; gap:10px }
+.ecran { margin-top: calc(var(--haut, 0px) * -1) }
+.reglages { min-height:var(--h,956px); box-sizing:border-box; padding:calc(max(66px, env(safe-area-inset-top)) - var(--haut, 0px)) 24px max(34px, env(safe-area-inset-bottom)); gap:14px; display:flex; flex-direction:column; justify-content:space-between; color:var(--clair) }
+.groupe { display:flex; flex-direction:column; gap:8px }
+.sous-titre { margin:0; font-size:21px; font-weight:700; color:var(--ligne) }
+.ligne-reglage { display:flex; align-items:center; justify-content:space-between; gap:12px; background:rgba(255,255,255,.1); border-radius:16px; padding:6px 8px 6px 16px; font-size:21px; font-weight:600; line-height:1.15 }
+.champ { flex:none; width:104px; height:46px; box-sizing:border-box; border:0; border-radius:11px; background:var(--clair); color:var(--sol); text-align:center; font-size:25px; font-weight:700; font-family:Outfit,system-ui,sans-serif; font-variant-numeric:tabular-nums }
+.champ-large { width:132px; font-family:inherit; font-size:21px; font-weight:800 }
+.champ-date { flex:1; width:auto; min-width:0; font-size:21px }
+.champ-voir { width:84px; font-family:inherit; font-size:21px; font-weight:800; background:var(--ligne) }
+.pluie { --chateau-x: 62px; --chateau-y: 2px }
+a { color: inherit }
+input::-webkit-calendar-picker-indicator,input::-webkit-inner-spin-button{display:none;-webkit-appearance:none}
+@keyframes arrivee{from{transform:translateX(-400px)}to{transform:none}}
+.tr{animation:arrivee 1.6s cubic-bezier(.15,.7,.2,1) 1}
+@media (prefers-reduced-motion:reduce){.tr{animation:none}}
+html { background: #FFDDB5; -webkit-text-size-adjust: 100% }
+body { margin: 0; font-family: 'Atkinson Hyperlegible Next', system-ui, sans-serif }
+button { cursor: pointer; touch-action: manipulation }
+button:focus-visible, input:focus-visible, a:focus-visible { outline: 3px solid currentColor; outline-offset: 2px }
+h1:focus { outline: none }
+[hidden] { display: none !important }
+.gare { min-width: 0 }
+.gare span, .bloc, .direction, .consigne span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap }
+.consigne span:not(.num) { display: block }
+.titre { min-height: 223px }
+.direction { min-height: 26px }
+.planb { width: 100% }
+dialog { zoom: var(--z,1); border: 0; padding: 0; background: none; color: inherit; width: 440px; max-width: none; max-height: none }
+dialog::backdrop { background: rgba(5,20,24,.62) }
+#feuille { margin: auto auto 0; max-height: 94%; overflow: auto; border-radius: 32px 32px 0 0 }
+#settings { margin: 0 auto; height: 100%; overflow: auto; background: var(--sol) }
+.champ { -webkit-appearance: none; appearance: none; padding: 0 }
+.champ::-webkit-date-and-time-value { text-align: center; margin: 0 }
+</style>
+</head>
+<body class="matin etat-neutre">
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<g id="ciel-matin"><rect width="440" height="956" fill="var(--ciel1)"></rect><path d="M0 282Q120 258 240 282T440 276V520H0Z" fill="var(--ciel2)"></path><path d="M0 362Q140 338 260 364T440 354V520H0Z" fill="var(--ciel3)"></path></g>
+<g id="ciel-soir"><rect width="440" height="956" fill="var(--ciel1)"></rect><path d="M0 300Q120 276 240 300T440 292V520H0Z" fill="var(--ciel2)"></path><path d="M0 362Q140 340 260 364T440 356V520H0Z" fill="var(--ciel3)"></path><path d="M0 416Q140 396 260 418T440 410V520H0Z" fill="var(--ciel4)"></path><g fill="#F3E3FF" opacity=".8"><circle cx="30" cy="20" r="1.4"></circle><circle cx="418" cy="232" r="1.9"></circle><circle cx="279" cy="31" r="1.9"></circle><circle cx="98" cy="42" r="2.4"></circle><circle cx="347" cy="53" r="1.4"></circle><circle cx="402" cy="318" r="2.4"></circle><circle cx="318" cy="22" r="1.9"></circle><circle cx="137" cy="33" r="2.4"></circle><circle cx="428" cy="192" r="2.4"></circle><circle cx="386" cy="44" r="1.4"></circle><circle cx="205" cy="55" r="1.9"></circle><circle cx="399" cy="161" r="1.4"></circle></g></g>
+<g id="ciel-pluie"><rect width="440" height="956" fill="var(--ciel1)"></rect><path d="M0 294Q60 258 130 282Q190 246 260 278Q330 250 440 288V520H0Z" fill="var(--ciel2)"></path><path d="M0 370Q90 332 170 362Q250 332 330 362Q390 344 440 362V520H0Z" fill="var(--ciel3)"></path></g>
+<g id="lieu-bassin"><circle cx="306" cy="437" r="51" fill="var(--soleil)"></circle><path d="M0 418Q70 410 150 416T330 414T440 418V436H0Z" fill="var(--loin)"></path><rect y="429" width="440" height="155" fill="var(--eau)"></rect><path d="M250 434H362M270 446H342M284 462H328M296 478H318" stroke="var(--reflet)" stroke-width="6" stroke-linecap="round"></path><path d="M20 440H80M390 452H436M180 470H240" stroke="var(--ecume)" stroke-width="4" stroke-linecap="round"></path><path d="M172 452Q214 466 262 446Q254 468 232 468H192Q178 466 172 452Z" fill="var(--barque)"></path><path d="M216 460V424" stroke="var(--barque)" stroke-width="3"></path><rect x="8" y="448" width="56" height="46" fill="var(--mur1)"></rect><path d="M18 448V494" stroke="var(--mur1b)" stroke-width="1.5"></path><path d="M28 448V494" stroke="var(--mur1b)" stroke-width="1.5"></path><path d="M38 448V494" stroke="var(--mur1b)" stroke-width="1.5"></path><path d="M48 448V494" stroke="var(--mur1b)" stroke-width="1.5"></path><path d="M58 448V494" stroke="var(--mur1b)" stroke-width="1.5"></path><path d="M2 450L36 424L70 450Z" fill="var(--toit)"></path><rect x="27" y="462" width="18" height="32" fill="var(--porte1)"></rect><path d="M16 494v12M56 494v12" stroke="var(--toit)" stroke-width="4"></path><rect x="74" y="456" width="48" height="38" fill="var(--mur2)"></rect><path d="M84 456V494" stroke="var(--mur2b)" stroke-width="1.5"></path><path d="M94 456V494" stroke="var(--mur2b)" stroke-width="1.5"></path><path d="M104 456V494" stroke="var(--mur2b)" stroke-width="1.5"></path><path d="M114 456V494" stroke="var(--mur2b)" stroke-width="1.5"></path><path d="M68 458L98 436L128 458Z" fill="var(--toit)"></path><rect x="89" y="462" width="18" height="32" fill="var(--porte2)"></rect><path d="M82 494v12M114 494v12" stroke="var(--toit)" stroke-width="4"></path><rect x="132" y="460" width="40" height="34" fill="var(--mur3)"></rect><path d="M142 460V494" stroke="var(--mur3b)" stroke-width="1.5"></path><path d="M152 460V494" stroke="var(--mur3b)" stroke-width="1.5"></path><path d="M162 460V494" stroke="var(--mur3b)" stroke-width="1.5"></path><path d="M126 462L152 443L178 462Z" fill="var(--toit)"></path><rect x="143" y="462" width="18" height="32" fill="var(--porte3)"></rect><path d="M140 494v12M164 494v12" stroke="var(--toit)" stroke-width="4"></path><path d="M0 508Q120 498 240 510T440 502V600H0Z" fill="var(--herbe)"></path><path d="M396 530C399 470 392 425 398 380" stroke="var(--tronc)" stroke-width="5" fill="none"></path><ellipse cx="398" cy="380" rx="54" ry="20" fill="var(--pin1)"></ellipse><ellipse cx="388" cy="364" rx="33" ry="15" fill="var(--pin1)"></ellipse><ellipse cx="426" cy="401" rx="30" ry="12" fill="var(--pin1)"></ellipse><path d="M352 528C355 486 348 455 354 424" stroke="var(--tronc)" stroke-width="5" fill="none"></path><ellipse cx="354" cy="424" rx="37" ry="14" fill="var(--pin2)"></ellipse><ellipse cx="344" cy="413" rx="23" ry="10" fill="var(--pin2)"></ellipse><ellipse cx="373" cy="439" rx="21" ry="8" fill="var(--pin2)"></ellipse></g>
+<g id="lieu-foret"><circle cx="286" cy="440" r="50" fill="var(--soleil)"></circle><path d="M0 438Q110 420 220 436T440 430V600H0Z" fill="var(--loin)"></path><path d="M30 520C33 491 26 470 32 448" stroke="var(--tronc)" stroke-width="5" fill="none"></path><ellipse cx="32" cy="448" rx="26" ry="9" fill="var(--pin2)"></ellipse><ellipse cx="22" cy="440" rx="16" ry="7" fill="var(--pin2)"></ellipse><ellipse cx="44" cy="458" rx="14" ry="6" fill="var(--pin2)"></ellipse><path d="M92 520C95 496 88 478 94 460" stroke="var(--tronc)" stroke-width="5" fill="none"></path><ellipse cx="94" cy="460" rx="22" ry="8" fill="var(--pin2)"></ellipse><ellipse cx="84" cy="453" rx="13" ry="6" fill="var(--pin2)"></ellipse><ellipse cx="104" cy="468" rx="12" ry="5" fill="var(--pin2)"></ellipse><path d="M168 520C171 490 164 467 170 444" stroke="var(--tronc)" stroke-width="5" fill="none"></path><ellipse cx="170" cy="444" rx="27" ry="10" fill="var(--pin2)"></ellipse><ellipse cx="160" cy="436" rx="17" ry="8" fill="var(--pin2)"></ellipse><ellipse cx="183" cy="455" rx="15" ry="6" fill="var(--pin2)"></ellipse><path d="M236 520C239 497 232 479 238 462" stroke="var(--tronc)" stroke-width="5" fill="none"></path><ellipse cx="238" cy="462" rx="21" ry="8" fill="var(--pin2)"></ellipse><ellipse cx="228" cy="456" rx="13" ry="6" fill="var(--pin2)"></ellipse><ellipse cx="248" cy="470" rx="12" ry="5" fill="var(--pin2)"></ellipse><path d="M318 520C321 492 314 471 320 450" stroke="var(--tronc)" stroke-width="5" fill="none"></path><ellipse cx="320" cy="450" rx="25" ry="9" fill="var(--pin2)"></ellipse><ellipse cx="310" cy="442" rx="15" ry="7" fill="var(--pin2)"></ellipse><ellipse cx="332" cy="460" rx="14" ry="6" fill="var(--pin2)"></ellipse><path d="M0 500Q120 488 240 502T440 494V600H0Z" fill="var(--herbe)"></path><path d="M62 560C65 518 58 487 64 456" stroke="var(--tronc)" stroke-width="5" fill="none"></path><ellipse cx="64" cy="456" rx="37" ry="14" fill="var(--pin1)"></ellipse><ellipse cx="54" cy="445" rx="23" ry="10" fill="var(--pin1)"></ellipse><ellipse cx="83" cy="471" rx="21" ry="8" fill="var(--pin1)"></ellipse><path d="M200 560C203 522 196 494 202 466" stroke="var(--tronc)" stroke-width="5" fill="none"></path><ellipse cx="202" cy="466" rx="34" ry="12" fill="var(--pin1)"></ellipse><ellipse cx="192" cy="456" rx="21" ry="9" fill="var(--pin1)"></ellipse><ellipse cx="219" cy="479" rx="19" ry="8" fill="var(--pin1)"></ellipse><path d="M398 560C401 504 394 462 400 420" stroke="var(--tronc)" stroke-width="5" fill="none"></path><ellipse cx="400" cy="420" rx="50" ry="18" fill="var(--pin1)"></ellipse><ellipse cx="390" cy="405" rx="31" ry="14" fill="var(--pin1)"></ellipse><ellipse cx="426" cy="440" rx="28" ry="11" fill="var(--pin1)"></ellipse></g>
+<g id="lieu-ville"><circle cx="352" cy="440" r="46" fill="var(--soleil)"></circle><path d="M0 452Q110 440 220 450T440 446V600H0Z" fill="var(--loin)"></path><path d="M252 470V424L262 396L272 424V470Z" fill="var(--ombre)"></path><rect x="-14" y="452" width="74" height="84" fill="var(--mur2)"></rect><rect x="-17" y="443" width="80" height="10" fill="var(--toit)"></rect><rect x="-3" y="461" width="13" height="17" rx="1" fill="var(--toit)"></rect><rect x="21" y="461" width="13" height="17" rx="1" fill="var(--toit)"></rect><rect x="45" y="461" width="13" height="17" rx="1" fill="var(--toit)"></rect><rect x="15" y="488" width="16" height="46" fill="var(--porte2)"></rect><rect x="60" y="468" width="56" height="68" fill="var(--mur1)"></rect><path d="M57 468L88 442L119 468Z" fill="var(--toit)"></path><rect x="80" y="488" width="16" height="46" fill="var(--porte1)"></rect><rect x="116" y="446" width="76" height="90" fill="var(--mur2)"></rect><rect x="113" y="437" width="82" height="10" fill="var(--toit)"></rect><rect x="127" y="455" width="13" height="17" rx="1" fill="var(--lumiere)"></rect><rect x="151" y="455" width="13" height="17" rx="1" fill="var(--lumiere)"></rect><rect x="175" y="455" width="13" height="17" rx="1" fill="var(--lumiere)"></rect><rect x="146" y="488" width="16" height="46" fill="var(--porte2)"></rect><rect x="192" y="470" width="54" height="66" fill="var(--mur3)"></rect><path d="M189 470L219 444L249 470Z" fill="var(--toit)"></path><rect x="211" y="488" width="16" height="46" fill="var(--porte3)"></rect><rect x="246" y="458" width="72" height="78" fill="var(--mur2)"></rect><rect x="243" y="449" width="78" height="10" fill="var(--toit)"></rect><rect x="257" y="467" width="13" height="17" rx="1" fill="var(--lumiere)"></rect><rect x="281" y="467" width="13" height="17" rx="1" fill="var(--lumiere)"></rect><rect x="274" y="488" width="16" height="46" fill="var(--porte2)"></rect><rect x="318" y="472" width="54" height="64" fill="var(--mur1)"></rect><path d="M315 472L345 446L375 472Z" fill="var(--toit)"></path><rect x="337" y="488" width="16" height="46" fill="var(--porte1)"></rect><rect x="372" y="450" width="80" height="86" fill="var(--mur2)"></rect><rect x="369" y="441" width="86" height="10" fill="var(--toit)"></rect><rect x="383" y="459" width="13" height="17" rx="1" fill="var(--lumiere)"></rect><rect x="407" y="459" width="13" height="17" rx="1" fill="var(--lumiere)"></rect><rect x="431" y="459" width="13" height="17" rx="1" fill="var(--lumiere)"></rect><rect x="404" y="488" width="16" height="46" fill="var(--porte2)"></rect><rect y="516" width="440" height="80" fill="var(--herbe)"></rect></g>
+<g id="lieu-vignes"><circle cx="120" cy="444" r="46" fill="var(--soleil)"></circle><g style="transform:translate(var(--chateau-x,0px),var(--chateau-y,0px))"><path d="M262 446V404H276V396L284 378L292 396V404H336V396L344 378L352 396V404H366V446Z" fill="var(--ombre)"></path><path d="M290 404L300 388H328L338 404Z" fill="var(--ombre)"></path><rect x="281" y="414" width="7" height="12" fill="var(--lumiere)"></rect><rect x="302" y="414" width="7" height="12" fill="var(--lumiere)"></rect><rect x="318" y="414" width="7" height="12" fill="var(--lumiere)"></rect><rect x="340" y="414" width="7" height="12" fill="var(--lumiere)"></rect></g><path d="M0 448Q110 424 220 440T440 436V600H0Z" fill="var(--vigne)"></path><path d="M122 452L-60 570" stroke="var(--rang)" stroke-width="7" stroke-dasharray="3 7"></path><path d="M136 452L-20 570" stroke="var(--rang)" stroke-width="7" stroke-dasharray="3 7"></path><path d="M150 452L20 570" stroke="var(--rang)" stroke-width="7" stroke-dasharray="3 7"></path><path d="M164 452L60 570" stroke="var(--rang)" stroke-width="7" stroke-dasharray="3 7"></path><path d="M178 452L100 570" stroke="var(--rang)" stroke-width="7" stroke-dasharray="3 7"></path><path d="M192 452L140 570" stroke="var(--rang)" stroke-width="7" stroke-dasharray="3 7"></path><path d="M206 452L180 570" stroke="var(--rang)" stroke-width="7" stroke-dasharray="3 7"></path><path d="M220 452L220 570" stroke="var(--rang)" stroke-width="7" stroke-dasharray="3 7"></path><path d="M234 452L260 570" stroke="var(--rang)" stroke-width="7" stroke-dasharray="3 7"></path><path d="M248 452L300 570" stroke="var(--rang)" stroke-width="7" stroke-dasharray="3 7"></path><path d="M262 452L340 570" stroke="var(--rang)" stroke-width="7" stroke-dasharray="3 7"></path><path d="M276 452L380 570" stroke="var(--rang)" stroke-width="7" stroke-dasharray="3 7"></path><path d="M290 452L420 570" stroke="var(--rang)" stroke-width="7" stroke-dasharray="3 7"></path><path d="M304 452L460 570" stroke="var(--rang)" stroke-width="7" stroke-dasharray="3 7"></path><path d="M318 452L500 570" stroke="var(--rang)" stroke-width="7" stroke-dasharray="3 7"></path></g>
+<g id="lieu-bordeaux"><circle cx="326" cy="440" r="48" fill="var(--soleil)"></circle><path d="M0 470V438H18V428H46V438H70V424H104V440H134V430H150V470ZM196 470V436H226V426H262V438H292V430H330V442H362V428H398V438H440V470Z" fill="var(--ombre)"></path><path d="M156 470V432H164L173 384L182 432H190V470Z" fill="var(--ombre)"></path><rect y="466" width="440" height="110" fill="var(--eau)"></rect><path d="M284 484H366M300 498H350" stroke="var(--reflet)" stroke-width="6" stroke-linecap="round"></path><path d="M20 552H90M200 556H260M330 550H400" stroke="var(--ecume)" stroke-width="4" stroke-linecap="round"></path><path fill-rule="evenodd" d="M0 486H440V540H0ZM-22 541V526A24 22 0 0 1 26 526V541ZM40 541V526A24 22 0 0 1 88 526V541ZM102 541V526A24 22 0 0 1 150 526V541ZM164 541V526A24 22 0 0 1 212 526V541ZM226 541V526A24 22 0 0 1 274 526V541ZM288 541V526A24 22 0 0 1 336 526V541ZM350 541V526A24 22 0 0 1 398 526V541ZM412 541V526A24 22 0 0 1 460 526V541Z" fill="var(--mur1)"></path><rect y="482" width="440" height="7" fill="var(--mur1b)"></rect></g>
+<g id="vehicule-train"><g><path d="M-20 512H290C322 512 344 536 350 558Q351 566 342 566H-20Z" fill="var(--corps)"></path><path d="M-20 552H348Q353 566 342 566H-20Z" fill="var(--bande)"></path><rect x="-6" y="525" width="30" height="17" rx="4" fill="var(--vitre)"></rect><rect x="32" y="525" width="30" height="17" rx="4" fill="var(--vitre)"></rect><rect x="70" y="525" width="30" height="17" rx="4" fill="var(--vitre)"></rect><rect x="150" y="525" width="30" height="17" rx="4" fill="var(--vitre)"></rect><rect x="188" y="525" width="30" height="17" rx="4" fill="var(--vitre)"></rect><rect x="226" y="525" width="30" height="17" rx="4" fill="var(--vitre)"></rect><rect x="106" y="523" width="17" height="37" rx="3" fill="var(--bande)"></rect><rect x="262" y="523" width="17" height="37" rx="3" fill="var(--bande)"></rect><path d="M294 523H300C316 525 328 534 334 544H294Z" fill="var(--vitre)"></path><path d="M136 512V566" stroke="var(--roue)" stroke-width="4"></path><circle cx="30" cy="568" r="7" fill="var(--roue)"></circle><circle cx="54" cy="568" r="7" fill="var(--roue)"></circle><circle cx="216" cy="568" r="7" fill="var(--roue)"></circle><circle cx="240" cy="568" r="7" fill="var(--roue)"></circle><circle cx="300" cy="568" r="7" fill="var(--roue)"></circle><circle cx="322" cy="568" r="7" fill="var(--roue)"></circle></g></g>
+<g id="vehicule-tram"><g><path d="M22 514H352Q376 516 384 550Q386 566 376 566H22Q8 566 8 552Q12 516 22 514Z" fill="var(--corps)"></path><path d="M8 555H385Q385 566 376 566H22Q8 566 8 555Z" fill="var(--bande)"></path><rect x="40" y="526" width="44" height="24" rx="3" fill="var(--vitre)"></rect><rect x="112" y="526" width="34" height="24" rx="3" fill="var(--vitre)"></rect><rect x="152" y="526" width="34" height="24" rx="3" fill="var(--vitre)"></rect><rect x="214" y="526" width="34" height="24" rx="3" fill="var(--vitre)"></rect><rect x="254" y="526" width="34" height="24" rx="3" fill="var(--vitre)"></rect><path d="M318 526H350Q362 528 370 550H318Z" fill="var(--vitre)"></path><path d="M98 514V566M200 514V566M302 514V566" stroke="var(--roue)" stroke-width="4"></path><path d="M150 514L166 500L182 514" stroke="var(--roue)" stroke-width="3" fill="none"></path></g></g>
+<g id="vehicule-signal"><path d="M236 572V484" stroke="var(--roue)" stroke-width="6"></path><rect x="221" y="444" width="30" height="54" rx="15" fill="var(--roue)"></rect><circle cx="236" cy="459" r="9" fill="#FF4A33"></circle><circle cx="236" cy="482" r="8" fill="#3C4C54"></circle></g>
+<g id="pluie"><g stroke="#F2F6F7" stroke-width="2.5" stroke-linecap="round" opacity=".75"><path d="M0 446l-9 26"></path><path d="M67 487l-9 26"></path><path d="M134 528l-9 26"></path><path d="M201 569l-9 26"></path><path d="M268 480l-9 26"></path><path d="M335 521l-9 26"></path><path d="M402 562l-9 26"></path><path d="M469 473l-9 26"></path><path d="M66 514l-9 26"></path><path d="M133 555l-9 26"></path><path d="M200 466l-9 26"></path><path d="M267 507l-9 26"></path><path d="M334 548l-9 26"></path><path d="M401 459l-9 26"></path><path d="M468 500l-9 26"></path><path d="M65 541l-9 26"></path><path d="M132 452l-9 26"></path><path d="M199 493l-9 26"></path><path d="M266 534l-9 26"></path><path d="M333 575l-9 26"></path><path d="M400 486l-9 26"></path><path d="M467 527l-9 26"></path><path d="M64 568l-9 26"></path><path d="M131 479l-9 26"></path><path d="M198 520l-9 26"></path><path d="M265 561l-9 26"></path></g></g>
+<g id="sol"><rect y="568" width="440" height="400" fill="var(--sol)"></rect><path d="M0 576H440" stroke="var(--rail)" stroke-width="4"></path></g>
+</defs></svg>
+<div class="ecran" id="ecran">
+<svg class="paysage" id="paysage" viewBox="0 0 440 956" width="440" height="956" aria-hidden="true"><use href="#ciel-matin"/><g transform="translate(0 32)"><use href="#lieu-bassin"/><use href="#sol"/></g></svg>
+<div class="contenu">
+<div>
+<header class="entete"><div class="gare"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="flex:none"><path d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21z"></path><circle cx="12" cy="9.5" r="2.4"></circle></svg><span id="gare"></span></div><button type="button" class="icone" id="openSettings" aria-label="Réglages"><svg aria-hidden="true" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="flex:none"><path d="M4 7h9M19 7h1M4 17h1M11 17h9"></path><circle cx="16" cy="7" r="2.6"></circle><circle cx="8" cy="17" r="2.6"></circle></svg></button></header>
+<main aria-live="off">
+<h1 class="titre" id="titre"></h1>
+<div class="depart" id="depart"></div>
+<p class="direction" id="direction"></p>
+</main>
+</div>
+<section class="bas">
+<div class="infos" id="infos"></div>
+<button type="button" class="planb" id="planb" hidden><span class="planb-texte" id="planbTexte"></span><svg aria-hidden="true" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" style="flex:none"><path d="M9 5l7 7-7 7"></path></svg></button>
+<div class="menu" role="group" aria-label="Trajet"><button type="button" class="onglet" data-mode="auto">Auto</button><button type="button" class="onglet" data-mode="matin">Matin</button><button type="button" class="onglet" data-mode="soir">Soir</button></div>
+</section>
+</div>
+</div>
+
+<dialog id="feuille" aria-label="Plan B"><div class="feuille"><div id="feuilleCorps" class="feuille-corps"></div><div class="actions"><button type="button" class="action" id="fermer">Fermer</button></div></div></dialog>
+
+<dialog id="settings" aria-label="Réglages"><form method="dialog" class="reglages"><h1 class="feuille-titre" tabindex="-1" autofocus>Réglages</h1>
+<div class="groupe"><h2 class="sous-titre">Voir un autre jour</h2><div class="ligne-reglage"><label for="jour">Jour</label><input class="champ champ-date" id="jour" type="date"><button type="button" class="champ champ-voir" id="voirJour">Voir</button></div></div>
+<div class="groupe"><h2 class="sous-titre">Tes trains habituels</h2><div class="ligne-reglage"><label for="h1">Gujan → Talence</label><input class="champ" id="h1" type="time"></div><div class="ligne-reglage"><label for="h2">Talence → Blanquefort</label><input class="champ" id="h2" type="time"></div><div class="ligne-reglage"><label for="h3">Blanquefort → Pessac</label><input class="champ" id="h3" type="time"></div><div class="ligne-reglage"><label for="h4">Pessac → Gujan</label><input class="champ" id="h4" type="time"></div></div>
+<div class="groupe"><h2 class="sous-titre">En minutes</h2><div class="ligne-reglage"><label for="seuil">Plan B si retard de</label><input class="champ" id="seuil" type="number" min="1" max="60" inputmode="numeric"></div><div class="ligne-reglage"><label for="corresp">Pour changer de train</label><input class="champ" id="corresp" type="number" min="1" max="30" inputmode="numeric"></div></div>
+<div class="groupe"><div class="ligne-reglage"><span>Relevé SNCF de <span class="num" id="maj">--:--</span></span><button type="button" class="champ champ-large" id="refresh">Actualiser</button></div><p class="petit">Données SNCF (ODbL) : <a href="https://trainnomade.fr/api/" target="_blank" rel="noopener">Train Nomade</a> et <a href="https://transitous.org/sources/" target="_blank" rel="noopener">Transitous</a>. <a href="https://github.com/booga35000/horaire-mon-train/issues" target="_blank" rel="noopener">Contact</a>.</p></div>
+<div class="actions"><button type="button" class="action action2" id="annuler">Annuler</button><button type="submit" class="action" value="save">Enregistrer</button></div></form></dialog>
+
+<script>
+// ======================= CONFIGURATION PAR DÉFAUT =======================
+const DEFAUTS = {
+  seuilRetardMin: 10,
+  correspondanceMin: 4,
+  heures: ["08:16", "08:58", "18:19", "19:11"],
+};
+const GUJAN = "Gujan-Mestras", TALENCE = "Talence Médoquine", BORDEAUX = "Bordeaux Saint-Jean",
+      PESSAC = "Pessac", BLANQUEFORT = "Blanquefort";
+// rayon : distance (km) à laquelle on considère que tu es dans la gare
+const GARES = {
+  [GUJAN]:       { uic: "87582619", lat: 44.6355,   lon: -1.0682,  rayon: 2 },
+  [TALENCE]:     { uic: "87748350", lat: 44.81649,  lon: -0.60062, rayon: 1.2 },
+  [BLANQUEFORT]: { uic: "87581728", lat: 44.917556, lon: -0.62392, rayon: 2 },
+  [PESSAC]:      { uic: "87581751", lat: 44.8056,   lon: -0.6315,  rayon: 1.2 },
+  [BORDEAUX]:    { uic: "87581009", lat: 44.8256,   lon: -0.5565,  rayon: 1.2 },
+};
+// Temps réel SNCF rediffusé par Train Nomade : sans clé, de -30 min à +3 h, 4 gares au plus par adresse.
+const uics = Object.values(GARES).map((g) => g.uic);
+const APIS = [uics.slice(0, 4), uics.slice(4)].map((l) => `https://api.trainnomade.fr/gare/${l.join(",")}.json`);
+// Ton train est celui qui part au plus près de l'heure réglée, à cet écart près (minutes).
+const TOLERANCE_MIN = 12;
+const FENETRE_MIN = 175;
+const DEMO = new URLSearchParams(location.search).has("demo");
+const DEMO_GARE = DEMO && { talence: "Talence Médoquine", bordeaux: "Bordeaux Saint-Jean" }[new URLSearchParams(location.search).get("demo")];
+
+// ============================== STOCKAGE ================================
+const store = {
+  get(k, d) { try { const v = localStorage.getItem("montrain:" + k); return v === null ? d : JSON.parse(v); } catch (e) { return d; } },
+  set(k, v) { try { localStorage.setItem("montrain:" + k, JSON.stringify(v)); } catch (e) {} },
+  del(k) { try { localStorage.removeItem("montrain:" + k); } catch (e) {} },
+};
+store.del("cle"); store.del("gares"); store.del("mode"); // restes des anciennes versions
+let reglages = Object.assign({}, DEFAUTS, store.get("reglages", {}));
+if (reglages.heures.join() === "08:17,09:04,18:22,") reglages.heures = DEFAUTS.heures; // horaires d'avant le 13/12/2026
+let mode = "auto"; // on revient toujours sur Auto à l'ouverture
+
+// =============================== OUTILS =================================
+const $ = (s) => document.querySelector(s);
+const pad = (n) => String(n).padStart(2, "0");
+const hhmm = (d) => (d ? `${pad(d.getHours())}:${pad(d.getMinutes())}` : "--:--");
+const hh = (d) => `${d.getHours()}h${pad(d.getMinutes())}`;
+const minEntre = (a, b) => Math.round((b - a) / 60000);
+const plusMin = (d, m) => new Date(d.getTime() + m * 60000);
+const max = (a, b) => (a > b ? a : b);
+let jourVu = null; // « 2026-12-28 » quand on consulte un autre jour, sinon null (aujourd'hui, en direct)
+const minuit = (jour) => { const [A, M, J] = jour.split("-").map(Number); return new Date(A, M - 1, J); };
+const enJour = (d) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+function aujourdhuiA(h) { const [H, M] = h.split(":").map(Number); const d = jourVu ? minuit(jourVu) : new Date(); d.setHours(H, M, 0, 0); return d; }
+const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+function distanceKm(a, b) {
+  const r = Math.PI / 180, dLat = (b.lat - a.lat) * r, dLon = (b.lon - a.lon) * r;
+  const x = Math.sin(dLat / 2) ** 2 + Math.cos(a.lat * r) * Math.cos(b.lat * r) * Math.sin(dLon / 2) ** 2;
+  return 12742 * Math.asin(Math.sqrt(x));
+}
+const sensVu = () => mode === "soir" ? "soir" : "matin";
+// Autre jour : on se place 20 min avant ton train habituel, pour voir toute la suite du trajet.
+const maintenant = () => jourVu ? plusMin(aujourdhuiA(reglages.heures[sensVu() === "soir" ? 2 : 0]), -20) : DEMO ? aujourdhuiA(DEMO_GARE === TALENCE ? "08:55" : DEMO_GARE ? "19:14" : mode === "soir" ? "18:05" : "07:55") : new Date();
+
+// ============================ DONNÉES SNCF ==============================
+const HORS_LIGNE = "Pas de connexion";
+let dernier = null; // { le, feed }
+async function charger() {
+  if (DEMO) return demoFeed(DEMO_GARE || mode);
+  if (dernier && Date.now() - dernier.le < 30000) return dernier.feed;
+  let reps;
+  try { reps = await Promise.all(APIS.map((u) => fetch(u))); }
+  catch (e) { throw new Error(HORS_LIGNE); }
+  if (reps.some((r) => r.status === 429)) throw new Error("Trop de demandes à la fois");
+  const ko = reps.find((r) => !r.ok);
+  if (ko) throw new Error(`Le service répond : erreur ${ko.status}`);
+  const [a, b] = await Promise.all(reps.map((r) => r.json()));
+  const feed = { ...a, noms: { ...b.noms, ...a.noms }, passages: a.passages.concat(b.jour === a.jour ? b.passages : []) };
+  completer(feed);
+  dernier = { le: Date.now(), feed };
+  return feed;
+}
+
+// ---------- Autre jour : horaires prévus (Transitous, sans clé) ----------
+// Deux demandes par trajet : les départs de ta gare avec les arrêts suivants, et les arrivées à destination avec les arrêts précédents.
+// Le résultat a la même forme que le relevé en direct : « conseiller » s'en sert sans rien changer.
+const HORAIRES = "https://api.transitous.org/api/v5/stoptimes";
+const PAS_PUBLIE = "Aucun horaire trouvé pour ce jour";
+const joursCharges = new Map();
+async function chargerJour(jour, sens) {
+  const cle = jour + sens + reglages.heures.join();
+  if (joursCharges.has(cle)) return joursCharges.get(cle);
+  const [de, vers] = sens === "soir" ? [BLANQUEFORT, GUJAN] : [GUJAN, BLANQUEFORT];
+  const debut = plusMin(aujourdhuiA(reglages.heures[sens === "soir" ? 2 : 0]), -30);
+  const demande = (g, quand, arrivees) => fetch(`${HORAIRES}?${new URLSearchParams({
+    center: `${GARES[g].lat},${GARES[g].lon}`, radius: 800, exactRadius: true, mode: "REGIONAL_RAIL",
+    time: quand.toISOString(), arriveBy: arrivees, n: 24, fetchStops: true })}`);
+  let reps;
+  try { reps = await Promise.all([demande(de, debut, false), demande(vers, plusMin(debut, 300), true)]); }
+  catch (e) { throw new Error(HORS_LIGNE); }
+  if (reps.some((r) => r.status === 429)) throw new Error("Trop de demandes à la fois");
+  const ko = reps.find((r) => !r.ok);
+  if (ko) throw new Error(`Le service répond : erreur ${ko.status}`);
+  const base = minuit(jour), noms = {}, passages = new Map();
+  // Le même numéro de train revient chaque jour : on ne garde que les passages du jour choisi (jusqu'à 3 h du matin).
+  const sec = (iso) => { const x = iso ? Math.round((new Date(iso) - base) / 1000) : -1; return x >= 0 && x < 97200 ? x : null; };
+  for (const t of (await Promise.all(reps.map((r) => r.json()))).flatMap((r) => r.stopTimes || [])) {
+    const n = t.tripShortName || t.tripId, dest = (t.tripTo && t.tripTo.name) || t.headsign || "";
+    noms[dest] = dest.replace("Talence-Médoquine", TALENCE);
+    for (const a of [...(t.previousStops || []), t.place, ...(t.nextStops || [])]) {
+      const g = Object.keys(GARES).find((k) => distanceKm(a, GARES[k]) < 0.8);
+      if (!g) continue;
+      if (sec(a.scheduledArrival) === null && sec(a.scheduledDeparture) === null) continue;
+      const k = n + "@" + g, p = passages.get(k) || { n, de: dest, s: GARES[g].uic };
+      p.a = p.a ?? sec(a.scheduledArrival); p.d = p.d ?? sec(a.scheduledDeparture);
+      p.an = p.an || !!(t.cancelled || t.tripCancelled || a.cancelled);
+      passages.set(k, p);
+    }
+  }
+  if (!passages.size) throw new Error(PAS_PUBLIE);
+  const feed = { jour, noms, passages: [...passages.values()], prevu: true };
+  joursCharges.set(cle, feed);
+  return feed;
+}
+
+// Un train disparaît du relevé 30 min après son départ, alors que tu es encore dedans :
+// on garde en mémoire les passages déjà vus aujourd'hui.
+function completer(feed) {
+  const memo = store.get("memo", null);
+  const cle = (p) => p.n + "@" + p.s;
+  if (memo && memo.jour === feed.jour) {
+    const vus = new Set(feed.passages.map(cle));
+    feed.passages = feed.passages.concat(memo.passages.filter((p) => !vus.has(cle(p))));
+  }
+  store.set("memo", { jour: feed.jour, passages: feed.passages });
+}
+
+// Trains directs de → vers : le même numéro passe dans les deux gares, dans le bon ordre.
+function directs(feed, de, vers) {
+  const [A, M, J] = feed.jour.split("-").map(Number);
+  const date = (s) => new Date(A, M - 1, J, 0, 0, s);
+  const arrivees = new Map(feed.passages.filter((p) => p.s === GARES[vers].uic && p.a != null).map((p) => [p.n, p]));
+  return feed.passages
+    .filter((p) => p.s === GARES[de].uic && p.d != null && arrivees.has(p.n) && arrivees.get(p.n).a > p.d)
+    .map((p) => {
+      const q = arrivees.get(p.n), rd = p.rd || 0, ra = q.ra || 0;
+      return {
+        de, vers, numero: p.n.split("/")[0],
+        direction: (feed.noms && feed.noms[p.de]) || vers,
+        departPrevu: date(p.d), depart: date(p.d + rd),
+        arriveePrevue: date(q.a), arrivee: date(q.a + ra),
+        retard: Math.max(0, Math.floor(rd / 60)),
+        aQuai: p.a != null ? date(p.a + (p.ra || 0)) : null,
+        voie: p.v || null,
+        annule: !!(p.an || p.x || q.an || q.x),
+        passe: !!p.p,
+        sansInfo: !!p.nm,
+      };
+    })
+    .sort((a, b) => a.depart - b.depart);
+}
+
+// ============================== TA JOURNÉE ==============================
+// Une « vue » décrit ce qu'il faut faire maintenant :
+//   titre, panne (pourquoi le train habituel ne va pas), conseil (solution à prendre), planB [solutions].
+//   Pour l'affichage : raison (panne en deux ou trois mots), suivant (le plan B est le train d'après),
+//   dansTrain (train où tu es déjà), prec (trajet déjà fait), supprime (train supprimé juste avant).
+// Une « solution » est une suite d'étapes : { train } ou { tram: true, de, vers }.
+function conseiller(feed, now, pos, force) {
+  const corr = reglages.correspondanceMin;
+  const [h1, h2, h3, h4] = reglages.heures.map((h, i) => aujourdhuiA(h || DEFAUTS.heures[i]));
+  const parti = (t) => t.passe || t.depart < plusMin(now, -1);
+  const dist = (g) => pos ? distanceKm(pos, GARES[g]) : null;
+  const zone = pos ? Object.keys(GARES).find((g) => dist(g) <= GARES[g].rayon) || null : null;
+  // Le train est parti depuis au moins 3 min et tu n'as pas avancé avec lui
+  const rate = (t, g) => { const m = minEntre(t.depart, now); return parti(t) && pos !== null && m >= 3 && dist(g) < Math.min(6, 0.5 * m); };
+  const apres = (de, vers, quand, sauf) => directs(feed, de, vers)
+    .filter((t) => !t.annule && !parti(t) && t.depart >= quand && (!sauf || t.numero !== sauf.numero));
+  const habituel = (de, vers, h) => directs(feed, de, vers)
+    .filter((t) => Math.abs(t.departPrevu - h) <= TOLERANCE_MIN * 60000)
+    .sort((a, b) => Math.abs(a.departPrevu - h) - Math.abs(b.departPrevu - h))[0] || null;
+  const jusqua = (t, vers) => t && directs(feed, t.de, vers).find((x) => x.numero === t.numero && !x.annule) || null;
+  const sol = (etapes, note) => {
+    etapes = etapes.filter(Boolean);
+    const der = etapes[etapes.length - 1];
+    return { etapes, note, fin: der && der.train ? der.train.arrivee : null };
+  };
+  const tr = (train) => train ? { train } : null;
+  const tramDepuis = (t, note) => t ? sol([tr(t), { tram: true, de: BORDEAUX, vers: BLANQUEFORT }], note) : null;
+  // Meilleure solution avec un changement
+  const via = (de, gare, vers, quand, sauf, mini) => apres(de, gare, quand, sauf)
+    .map((a) => { const b = apres(gare, vers, plusMin(a.arrivee, mini), a)[0]; return b ? sol([tr(a), tr(b)]) : null; })
+    .filter(Boolean).sort((a, b) => a.fin - b.fin || (feed.prevu ? b.etapes[0].train.depart - a.etapes[0].train.depart : 0))[0] || null;
+  const nom = (t, h) => hh(t ? t.departPrevu : h);
+  // Dernier train pris de → vers, pour rappeler le trajet déjà fait
+  const pris = (de, vers) => directs(feed, de, vers).filter((t) => !t.annule && parti(t) && minEntre(t.arrivee, now) < 90 && t.arrivee <= plusMin(now, 2)).pop() || null;
+  const vue = (o) => ({ zone, planB: [], panne: null, conseil: null, info: null, ...o, planB: (o.planB || []).filter(Boolean) });
+  const attente = (titre, h, de, vers, demain) => vue({ titre, attente: { h, h2: de === GUJAN ? h2 : h4, de, vers, demain } });
+
+  // ---------- Matin, à Gujan ----------
+  function matinGujan() {
+    const t1 = habituel(GUJAN, TALENCE, h1), t2 = habituel(TALENCE, BLANQUEFORT, h2);
+    if (!t1 && h1 > plusMin(now, FENETRE_MIN)) return attente("Ton train du matin", h1, GUJAN, TALENCE);
+    const vivant = t1 && !t1.annule && !parti(t1);
+    const suivant = apres(GUJAN, BORDEAUX, max(now, t1 ? t1.departPrevu : now), t1)[0];
+    const parTalence = via(GUJAN, TALENCE, BLANQUEFORT, max(now, t1 ? t1.departPrevu : now), t1, corr);
+    const rester = vivant ? tramDepuis(jusqua(t1, BORDEAUX), `Reste dans le train de ${hh(t1.departPrevu)} jusqu'à Bordeaux.`) : null;
+    let panne = null;
+    if (!t1) panne = now > plusMin(h1, 1) ? `Ton train de ${hh(h1)} est déjà passé.` : `Ton train de ${hh(h1)} n'est pas annoncé : il ne circule peut-être pas aujourd'hui.`;
+    else if (t1.annule) panne = `Ton train de ${hh(t1.departPrevu)} est supprimé.`;
+    else if (parti(t1)) panne = `Ton train de ${hh(t1.departPrevu)} est déjà parti.`;
+    else if (t2 && t2.annule) panne = `Ton train de ${hh(t2.departPrevu)} à Talence est supprimé.`;
+    else if (t2 && minEntre(t1.arrivee, t2.depart) < corr) panne = `Ton train de ${hh(t1.departPrevu)} a ${t1.retard} min de retard : tu risques de rater celui de ${hh(t2.departPrevu)} à Talence.`;
+    else if (t2 && t2.retard >= reglages.seuilRetardMin) panne = `Ton train de ${hh(t2.departPrevu)} à Talence a ${t2.retard} min de retard.`;
+    else if (feed.prevu && !t2) panne = `Pas de train de ${hh(h2)} à Talence ce jour-là.`;
+    // 8h58 en retard mais attrapable : ton trajet habituel reste possible
+    const attendre = vivant && t2 && !t2.annule && t2.depart >= plusMin(t1.arrivee, corr) ? { ...sol([tr(t1), tr(t2)], "Garder ton trajet habituel et attendre à Talence."), habituel: true } : null;
+    const premier = !vivant;
+    const raison = !t1 ? `${hh(h1)} ${now > plusMin(h1, 1) ? "déjà passé" : "pas annoncé"}` : t1.annule ? `${nom(t1)} supprimé` : parti(t1) ? `${nom(t1)} déjà parti`
+      : !t2 ? `Pas de ${hh(h2)}` : t2.annule ? `${nom(t2)} supprimé` : t2 && minEntre(t1.arrivee, t2.depart) < corr ? "Changement raté" : "Trop de retard";
+    if (panne) return vue({ titre: "Ce matin", gare: GUJAN, panne, raison, suivant: premier, passe: !t1 && now > plusMin(h1, 1), planB: [rester, rester ? null : tramDepuis(suivant), attendre, parTalence].filter(Boolean).slice(0, 2) });
+    return vue({ titre: "Ton train", conseil: sol([tr(t1), tr(t2)]),
+      info: t2 ? null : `Le train de ${hh(h2)} à Talence n'est pas encore annoncé.`,
+      infoCourte: t2 ? null : `${hh(h2)} pas encore annoncé à Talence`, planB: [rester, tramDepuis(suivant)] });
+  }
+
+  // ---------- Matin, dans le train ou à Talence ----------
+  function matinTalence() {
+    const t1 = habituel(GUJAN, TALENCE, h1), t2 = habituel(TALENCE, BLANQUEFORT, h2);
+    const abord = zone !== TALENCE && t1 && !t1.annule && now < t1.arrivee;
+    const quand = abord ? plusMin(t1.arrivee, corr) : now;
+    const versBordeaux = abord ? jusqua(t1, BORDEAUX) : apres(TALENCE, BORDEAUX, now)[0];
+    const tram = tramDepuis(versBordeaux, abord ? "Reste dans ton train jusqu'à Bordeaux." : null);
+    const suivant = apres(TALENCE, BLANQUEFORT, quand, t2)[0];
+    let panne = null;
+    if (!t2) panne = `Ton train de ${hh(h2)} n'est pas annoncé à Talence.`;
+    else if (t2.annule) panne = `Ton train de ${hh(t2.departPrevu)} à Talence est supprimé.`;
+    else if (parti(t2)) panne = `Ton train de ${hh(t2.departPrevu)} à Talence est déjà parti.`;
+    else if (t2.depart < quand && abord) panne = `Tu arrives à Talence à ${hh(t1.arrivee)} : tu risques de rater le train de ${hh(t2.departPrevu)}.`;
+    else if (abord && t2.retard >= reglages.seuilRetardMin) panne = `Ton train de ${hh(t2.departPrevu)} à Talence a ${t2.retard} min de retard.`;
+    const planB = [tram, suivant && sol([tr(suivant)])];
+    if (panne) {
+      // Train en retard mais toujours attrapable : on le garde parmi les solutions
+      if (t2 && !t2.annule && !parti(t2) && t2.depart >= quand) planB.splice(1, 1, { ...sol([tr(t2)], "Attendre ton train habituel."), habituel: true });
+      const raison = !t2 ? `${hh(h2)} pas annoncé` : t2.annule ? `${nom(t2)} supprimé` : parti(t2) ? `${nom(t2)} déjà parti` : t2.depart < quand ? "Changement raté" : "Trop de retard";
+      return vue({ titre: "À Talence", gare: TALENCE, panne, raison, suivant: !abord, dansTrain: abord ? t1 : null, prec: abord ? null : pris(GUJAN, TALENCE), planB });
+    }
+    return vue({ titre: abord ? `Descends à Talence à ${hh(t1.arrivee)}, puis prends` : "Ton train à Talence", conseil: sol([tr(t2)]), planB,
+      dansTrain: abord ? t1 : null, prec: abord ? null : pris(GUJAN, TALENCE) });
+  }
+
+  // ---------- Matin, à Bordeaux ----------
+  function matinBordeaux() {
+    const t = apres(BORDEAUX, BLANQUEFORT, now)[0];
+    return vue({ titre: zone === BORDEAUX ? "Prends le tram" : "Descends à Bordeaux, puis prends le tram",
+      conseil: sol([{ tram: true, de: BORDEAUX, vers: BLANQUEFORT }]), planB: [t && sol([tr(t)])],
+      prec: zone === BORDEAUX ? pris(GUJAN, BORDEAUX) : directs(feed, GUJAN, BORDEAUX).filter((x) => !x.annule && parti(x) && x.arrivee > now).pop() });
+  }
+
+  // ---------- Soir, à Blanquefort ----------
+  function soirBlanquefort() {
+    const t3 = habituel(BLANQUEFORT, PESSAC, h3);
+    if (!t3 && h3 > plusMin(now, FENETRE_MIN)) return attente("Ce soir", h3, BLANQUEFORT, PESSAC);
+    const quand = max(now, t3 ? t3.departPrevu : now);
+    const parBordeaux = via(BLANQUEFORT, BORDEAUX, GUJAN, quand, t3, corr);
+    const autres = [via(BLANQUEFORT, TALENCE, GUJAN, quand, t3, 2), via(BLANQUEFORT, PESSAC, GUJAN, quand, t3, corr)]
+      .filter(Boolean).sort((a, b) => a.fin - b.fin);
+    const planB = [parBordeaux];
+    const mieux = autres[0];
+    if (mieux && (!parBordeaux || mieux.fin < plusMin(parBordeaux.fin, -5))) {
+      mieux.serre = !!parBordeaux;
+      if (parBordeaux) mieux.note = `Plus rapide de ${minEntre(mieux.fin, parBordeaux.fin)} min, mais ${minEntre(mieux.etapes[0].train.arrivee, mieux.etapes[1].train.depart)} min pour changer à ${mieux.etapes[1].train.de}.`;
+      planB.push(mieux);
+    }
+    const t4 = t3 && !t3.annule ? apres(PESSAC, GUJAN, plusMin(t3.arrivee, corr))[0] : null;
+    const conseil = t3 && sol([tr(t3), tr(t4)]);
+    let panne = null;
+    if (!t3) panne = now > plusMin(h3, 1) ? `Ton train de ${hh(h3)} est déjà passé.` : `Ton train de ${hh(h3)} n'est pas annoncé : il ne circule peut-être pas aujourd'hui.`;
+    else if (t3.annule) panne = `Ton train de ${hh(t3.departPrevu)} est supprimé.`;
+    else if (parti(t3)) panne = `Ton train de ${hh(t3.departPrevu)} est déjà parti.`;
+    else if (t3.retard >= reglages.seuilRetardMin && t4 && parBordeaux && parBordeaux.fin < conseil.fin)
+      panne = `Ton train de ${hh(t3.departPrevu)} a ${t3.retard} min de retard : le plan B arrive avant.`;
+    else if (feed.prevu && !t4) panne = "Aucun train prévu ensuite à Pessac.";
+    const raison = !t3 ? `${hh(h3)} ${now > plusMin(h3, 1) ? "déjà passé" : "pas annoncé"}` : t3.annule ? `${nom(t3)} supprimé` : parti(t3) ? `${nom(t3)} déjà parti` : !t4 ? "Rien après Pessac" : "Trop de retard";
+    if (panne) return vue({ titre: "Ce soir", gare: BLANQUEFORT, panne, raison, suivant: raison !== "Trop de retard", passe: !t3 && now > plusMin(h3, 1), planB });
+    return vue({ titre: "Ton train", conseil, planB,
+      info: t4 ? habitudeSupprimee() : `Le train suivant à Pessac n'est pas encore annoncé.`,
+      infoCourte: !t4 ? "Suite à Pessac pas encore annoncée" : habitudeSupprimee() ? `${hh(habituel(PESSAC, GUJAN, h4).departPrevu)} supprimé à Pessac` : null });
+  }
+  function habitudeSupprimee() {
+    const t = habituel(PESSAC, GUJAN, h4);
+    return t && t.annule ? `Le train de ${hh(t.departPrevu)} à Pessac est supprimé : celui affiché est le premier possible.` : null;
+  }
+
+  function supprimes(gare, choisi) {
+    const l = directs(feed, gare, GUJAN).filter((t) => t.annule && t.departPrevu >= plusMin(now, -5) && t.departPrevu < choisi.depart);
+    return l.pop() || null;
+  }
+
+  // ---------- Soir, en chemin (Pessac, Talence ou Bordeaux) ----------
+  function soirChemin(gare, venantDe) {
+    const abord = zone !== gare && venantDe && now < venantDe.arrivee;
+    const l = apres(gare, GUJAN, abord ? plusMin(venantDe.arrivee, corr) : now);
+    if (!l.length) return vue({ titre: `À ${gare}`, gare, panne: "Aucun train direct vers Gujan-Mestras annoncé pour l'instant.", raison: "Vers Gujan", planB: [] });
+    return vue({ titre: abord ? `Descends à ${gare} à ${hh(venantDe.arrivee)}, puis prends` : `Ton train à ${gare}`,
+      conseil: sol([tr(l[0])]), supprime: abord ? null : supprimes(gare, l[0]), planB: [l[1] && sol([tr(l[1])])],
+      dansTrain: abord ? venantDe : null, prec: abord ? null : pris(BLANQUEFORT, gare) });
+  }
+
+  const dansLeTrain = (t) => vue({ titre: "Tu es dans le bon train", abord: t, prec: t.de === TALENCE && t.vers === BLANQUEFORT ? pris(GUJAN, TALENCE) : pris(BLANQUEFORT, t.de) });
+  const demain = () => attente("Prochain trajet", h1, GUJAN, TALENCE, true);
+
+  function matin() {
+    if (zone === BLANQUEFORT) return soirBlanquefort();
+    if (zone === BORDEAUX) return matinBordeaux();
+    if (zone === TALENCE) return matinTalence();
+    const t1 = habituel(GUJAN, TALENCE, h1), t2 = habituel(TALENCE, BLANQUEFORT, h2);
+    const loin = pos && dist(GUJAN) > 6;
+    if (t1 && t1.annule && loin && now >= plusMin(t1.departPrevu, 10)) return matinBordeaux();
+    const enRoute = t1 ? !t1.annule && parti(t1) && !rate(t1, GUJAN) : now > plusMin(h1, 30) && !(pos && !loin);
+    if (!enRoute) return matinGujan();
+    if (t2 && !t2.annule && parti(t2)) return now < t2.arrivee ? dansLeTrain(t2) : soirBlanquefort();
+    if (!t2 && now > plusMin(h2, 40)) return soirBlanquefort();
+    if (t2 && t1 && now >= t1.arrivee && (t2.annule || t2.depart < plusMin(t1.arrivee, corr)) && loin) return matinBordeaux();
+    return matinTalence();
+  }
+
+  function soir() {
+    if (zone === GUJAN) return demain();
+    if (zone === BORDEAUX || zone === TALENCE) return soirChemin(zone);
+    if (zone === PESSAC) return soirChemin(PESSAC);
+    const t3 = habituel(BLANQUEFORT, PESSAC, h3);
+    const loin = pos && dist(BLANQUEFORT) > 6;
+    if (now >= plusMin(h3, 15) && zone !== BLANQUEFORT && (loin || !pos)) {
+      const fini = [PESSAC, TALENCE, BORDEAUX].flatMap((g) => directs(feed, g, GUJAN))
+        .filter((t) => !t.annule && parti(t) && t.depart > plusMin(h3, 15)).sort((a, b) => b.depart - a.depart)[0];
+      if (fini && t3 && !t3.annule) return now < fini.arrivee ? dansLeTrain(fini) : demain();
+      if (now > plusMin(h3, 150)) return demain();
+    }
+    if (t3 && t3.annule && loin && now >= plusMin(t3.departPrevu, 10)) {
+      const pris = directs(feed, BLANQUEFORT, BORDEAUX).filter((t) => !t.annule && parti(t)).pop();
+      return soirChemin(BORDEAUX, pris);
+    }
+    const enRoute = t3 ? !t3.annule && parti(t3) && !rate(t3, BLANQUEFORT) : now > plusMin(h3, 30) && !(pos && !loin);
+    return enRoute ? soirChemin(PESSAC, t3) : soirBlanquefort();
+  }
+
+  const apresMidi = now.getHours() >= 13;
+  if (force === "matin") return apresMidi ? demain() : matin();
+  if (force === "soir") return apresMidi ? soir() : soirBlanquefort();
+  return apresMidi ? soir() : matin();
+}
+
+function position() {
+  return new Promise((ok) => {
+    if (!navigator.geolocation) return ok(null);
+    navigator.geolocation.getCurrentPosition(
+      (p) => ok({ lat: p.coords.latitude, lon: p.coords.longitude }),
+      () => ok(null),
+      { enableHighAccuracy: false, timeout: 8000, maximumAge: 30000 });
+  });
+}
+
+// ================================ RENDU =================================
+const COURT = { [GUJAN]: "Gujan", [TALENCE]: "Talence", [BORDEAUX]: "Bordeaux", [PESSAC]: "Pessac", [BLANQUEFORT]: "Blanquefort" };
+const LIEU = { [GUJAN]: "bassin", [TALENCE]: "ville", [PESSAC]: "ville", [BORDEAUX]: "bordeaux", [BLANQUEFORT]: "vignes" };
+const num = (d) => `<span class="num">${typeof d === "number" ? d : hhmm(d)}</span>`;
+const passage = (g) => g === TALENCE || g === PESSAC; // le train ne fait qu'y passer
+
+// Minutes restantes : à Talence et à Pessac jusqu'à l'arrivée du train à quai, ailleurs jusqu'à son départ.
+const compte = (t, now) => Math.floor(((passage(t.de) && t.aQuai) || t.depart) / 60000) - Math.floor(now / 60000);
+const nomJour = (jour) => { const t = minuit(jour).toLocaleDateString("fr-FR", { weekday: "long", day: "numeric", month: "long" }); return (t[0].toUpperCase() + t.slice(1)).replace(/ 1 /, " 1er "); };
+const compteArrivee = (t, now) => Math.floor(t.arrivee / 60000) - Math.floor(now / 60000);
+
+const sansTrain = (raison) => raison.replace(/^(\d+h\d+) pas annoncé$/, "Pas de $1"); // un autre jour, le train n'existe pas
+
+// Transforme une vue de « conseiller » en écran : textes, couleurs et paysage. Ne touche pas à la page.
+function composer(v, now, o = {}) {
+  const e = { ambiance: now.getHours() < 13 ? "matin" : "soir", vehicule: "train", etat: "heure", lieu: "bassin",
+    gare: v.zone, titre: "", minutes: null, mot: null, habituelle: null, heure: null, etiquette: "À l'heure", voie: null,
+    direction: "", arrets: [], consigne: [], bouton: null, feuille: null };
+  const arret = (h, g, fait) => ({ h, nom: COURT[g] || g, fait });
+
+  if (v.attente) {
+    const a = v.attente, dispo = plusMin(a.h, -FENETRE_MIN), matin = a.de === GUJAN;
+    const jours = now.getDay() === 5 ? 3 : now.getDay() === 6 ? 2 : 1;
+    const quand = a.demain ? (jours === 1 ? "demain" : "lundi") : matin ? "ce matin" : "ce soir";
+    return { ...e, ambiance: "soir", etat: "neutre", vehicule: null, lieu: LIEU[a.de], gare: v.zone || o.sansZone,
+      titre: `Prochain train, ${quand}`, mot: hhmm(a.h), etiquette: "Horaire habituel", direction: `Direction ${COURT[a.vers]}`,
+      arrets: [arret(hhmm(a.h), a.de), arret(hhmm(a.h2), a.vers)],
+      consigne: [`Infos en direct ${a.demain ? `${quand} matin` : matin ? "ce matin" : "cet après-midi"}`, `À partir de ${num(dispo)}`] };
+  }
+
+  const retardArrivee = (t) => Math.max(0, minEntre(t.arriveePrevue, t.arrivee));
+  // Compte à rebours, heure et étiquette. « arrivee » : on est déjà dans ce train, on compte jusqu'à la descente.
+  const chrono = (t, arrivee, avant, apres) => {
+    const m = arrivee ? compteArrivee(t, now) : compte(t, now), retard = arrivee ? retardArrivee(t) : t.retard;
+    const h = arrivee ? t.arrivee : t.depart;
+    if (o.jour) { e.mot = hhmm(h); e.titre = `${avant} à`; e.etiquette = "Horaire prévu"; e.etat = "neutre"; return; }
+    if (m > 90) { e.mot = hhmm(h); e.titre = `${avant} à`; }
+    else { e.minutes = Math.max(0, m); e.titre = m <= 0 ? `${avant} ${apres || "maintenant"}` : `${avant} dans`; e.heure = hhmm(h); }
+    if (retard) { e.habituelle = hhmm(arrivee ? t.arriveePrevue : t.departPrevu); e.etiquette = `+${retard} min`; e.etat = "retard"; }
+    else if (t.sansInfo) { e.etiquette = "Horaire prévu"; e.etat = "neutre"; }
+  };
+
+  if (v.abord) {
+    const t = v.abord;
+    chrono(t, true, "Tu arrives");
+    e.gare = "Dans le train";
+    e.lieu = LIEU[t.vers];
+    e.direction = `Arrivée à ${t.vers}`;
+    e.arrets = [v.prec && arret(hhmm(v.prec.depart), v.prec.de, true), arret(hhmm(t.depart), t.de, true), arret(hhmm(t.arrivee), t.vers)].filter(Boolean);
+    e.consigne = ["Tu es dans le bon train", `Descends à ${esc(t.vers)}`];
+    return finir();
+  }
+
+  const rouge = !o.jour && !!(v.panne || v.supprime);
+  const s = v.panne ? v.planB[0] : v.conseil;
+  const autres = v.panne ? v.planB.slice(1) : v.planB;
+  if (rouge) { e.ambiance = "pluie"; e.vehicule = "signal"; }
+
+  if (!s) {
+    e.etat = o.jour ? "neutre" : "supprime"; e.lieu = LIEU[v.zone] || LIEU[v.gare] || "bassin";
+    e.titre = v.raison || "Rien d'annoncé"; e.mot = "Aucun train"; e.etiquette = "3 prochaines heures"; e.direction = "";
+    if (o.jour) { e.titre = sansTrain(v.raison); e.etiquette = "Horaire prévu"; e.vehicule = null; }
+    e.consigne = [v.passe ? "Ton train habituel est passé" : o.jour ? "Pas de train direct prévu" : "Pas de train direct annoncé", "Pense au tram ou au bus"];
+    return finir();
+  }
+
+  const e0 = s.etapes[0], e1 = s.etapes[1];
+  if (e0.tram) {
+    e.etat = "neutre"; e.vehicule = "tram"; e.lieu = "bordeaux"; e.titre = "Continue avec le"; e.mot = "Tram"; e.etiquette = "Plan B";
+    e.direction = `Jusqu'à ${BLANQUEFORT}`;
+    e.arrets = [arret(v.prec ? hhmm(v.prec.arrivee) : "Train", BORDEAUX), arret("Tram", BLANQUEFORT)];
+    e.consigne = [v.zone === BORDEAUX ? null : `Descends à ${BORDEAUX}`, `Prends le tram vers ${BLANQUEFORT}`].filter(Boolean);
+    if (v.zone !== BORDEAUX) e.gare = "Dans le train";
+  } else {
+    const t = e0.train, dedans = v.dansTrain;
+    const reste = dedans && dedans.numero === t.numero;       // plan B : on reste dans le train actuel
+    const descente = dedans && !v.panne;                      // on change de train à la prochaine gare
+    if (descente) {
+      chrono(dedans, true, `Descends à ${COURT[dedans.vers]}`);
+      e.direction = dedans.vers;
+    } else {
+      const verbe = v.panne ? `${v.raison}, ${reste ? COURT[t.vers] : v.suivant ? "suivant" : "prends"}`
+        : v.supprime ? `${hh(v.supprime.departPrevu)} supprimé, suivant`
+        : passage(t.de) ? "Ton train arrive" : "Ton train part";
+      chrono(t, reste, verbe);
+      if (o.jour && v.panne) { e.titre = `${sansTrain(v.raison)}, prends le`; e.etiquette = "Autre trajet"; }
+      e.direction = reste ? t.vers : `Direction ${t.direction}`;
+      if (!reste) e.voie = t.voie;
+    }
+    if (dedans) e.gare = "Dans le train";
+    e.lieu = dedans ? "foret" : LIEU[t.de];
+    if (rouge) { e.etat = "supprime"; e.etiquette = "Plan B"; }
+
+    // Ligne des arrêts
+    const avant = descente ? dedans : !reste && !e1 && v.prec ? v.prec : null;
+    if (avant) e.arrets.push(arret(hhmm(avant.depart), avant.de, true), arret(hhmm(avant.arrivee), avant.vers));
+    else e.arrets.push(arret(hhmm(t.depart), t.de, reste));
+    s.etapes.forEach((x, i) => {
+      if (x.tram) e.arrets.push(arret("Tram", x.vers));
+      else if (descente || i || !avant) e.arrets.push(arret(hhmm(x.train.arrivee), x.train.vers));
+    });
+    if (avant && !descente) e.arrets.push(arret(hhmm(t.arrivee), t.vers));
+    e.arrets = e.arrets.slice(0, 4);
+
+    // Consigne : le changement à venir
+    const venant = descente ? dedans : t, prochain = descente ? t : e1 && e1.train;
+    if (e1 && e1.tram) e.consigne = [`Descends à ${BORDEAUX}`, `Prends le tram vers ${BLANQUEFORT}`];
+    else if (prochain) e.consigne = [
+      v.infoCourte || `${num(minEntre(venant.arrivee, prochain.depart))} min pour changer à ${COURT[prochain.de]}`,
+      `Prends le ${num(prochain.depart)} vers ${esc(prochain.direction)}${prochain.voie ? `, voie ${esc(prochain.voie)}` : ""}`];
+    else e.consigne = [`Arrivée à ${COURT[t.vers]} à ${num(t.arrivee)}`, v.infoCourte || `${num(minEntre(t.depart, t.arrivee))} min de trajet`];
+  }
+
+  // Bouton et feuille du plan B
+  const heros = e0.train || v.dansTrain || null;
+  const estReste = (x) => x.etapes[0].train && ((heros && heros.numero === x.etapes[0].train.numero) || (v.dansTrain && v.dansTrain.numero === x.etapes[0].train.numero))
+    && x.etapes[1] && x.etapes[1].tram;
+  if (autres.length) {
+    const x = autres[0], a = x.etapes[0].train, b = x.etapes[1];
+    const grand = estReste(x) ? "Bordeaux, puis tram" : x.habituel ? "Ton trajet habituel"
+      : `${num(a.depart)} ${b ? `par ${COURT[a.vers]}` : "direct"}`;
+    const petit = !x.fin ? (v.panne ? "Autre solution" : "Plan B, si ça coince")
+      : x.serre ? `Plus rapide mais serré, ${num(x.fin)}`
+      : `${e0.tram ? "Ou en train" : v.panne ? "Autre trajet" : "Plan B"}, arrivée à ${num(x.fin)}`;
+    e.bouton = { petit, grand };
+    e.feuille = {
+      titre: v.panne || e0.tram ? "Autre solution" : "Plan B, si ça coince",
+      options: autres.map((y, i) => ({
+        titre: estReste(y) ? "Reste dans ton train" : y.habituel ? "Garde ton trajet habituel"
+          : y.etapes[1] && y.etapes[1].tram && i ? "Ou prends le suivant"
+          : y.etapes[1] ? `Passe par ${COURT[y.etapes[0].train.vers]}` : "Train direct",
+        note: y.serre ? y.note : null,
+        etapes: y.etapes.flatMap((z, j) => {
+          if (z.tram) return [["Tram", `Jusqu'à ${BLANQUEFORT}`]];
+          const t = z.train, voie = t.voie ? `, voie ${esc(t.voie)}` : "";
+          const dep = v.dansTrain && t.numero === v.dansTrain.numero ? [] : [[hhmm(t.depart), j ? `Prends le train vers ${esc(t.direction)}${voie}` : `Départ de ${COURT[t.de]}${voie}`]];
+          return [...dep, [hhmm(t.arrivee), y.etapes[j + 1] ? `Descends à ${COURT[t.vers]}` : `Arrivée à ${COURT[t.vers]}`]];
+        }),
+      })),
+      ter: heros && heros.numero,
+    };
+  }
+  return finir();
+
+  function finir() {
+    if (o.jour) e.gare = nomJour(o.jour);
+    if (!e.gare) e.gare = o.sansZone;
+    if (o.perime) { e.etat = "neutre"; e.consigne = [e.consigne[0], `Infos de ${num(o.perime)}, vérifie en gare`]; }
+    return e;
+  }
+}
+
+function composerErreur(message, releve) {
+  const reseau = message === HORS_LIGNE;
+  if (jourVu) return { ambiance: sensVu(), lieu: sensVu() === "soir" ? "vignes" : "bassin", vehicule: null, etat: "neutre", gare: nomJour(jourVu),
+    titre: "Horaires indisponibles", mot: message === PAS_PUBLIE ? "Trop tôt" : reseau ? "Hors ligne" : "En panne", etiquette: "Horaire prévu", direction: "", arrets: [],
+    consigne: message === PAS_PUBLIE ? [message, "Essaie une date plus proche"] : [reseau ? "Vérifie ton réseau, puis réessaie" : esc(message)],
+    bouton: message === PAS_PUBLIE ? null : { petit: "Sans attendre", grand: "Réessayer", action: actualiser } };
+  return { ambiance: "pluie", lieu: "bassin", vehicule: null, etat: "neutre", gare: dernierEcran ? dernierEcran.gare : "Mon Train",
+    titre: "Horaires indisponibles", mot: "Hors ligne", etiquette: "Nouvel essai chaque minute", direction: "Service des trains injoignable", arrets: [],
+    consigne: [reseau ? "Vérifie ton réseau, puis réessaie" : esc(message), releve ? `Dernier relevé SNCF à ${num(releve)}` : null].filter(Boolean),
+    bouton: { petit: "Sans attendre", grand: "Réessayer", action: actualiser } };
+}
+
+// ---------- Écriture dans la page ----------
+// Dans Safari, la zone de l'heure prend la couleur de fond de la page : elle doit prolonger le ciel.
+// Page défilée, le ciel est déjà derrière l'heure et ce fond ne se voit plus qu'en bas : il prolonge alors le bas de l'écran.
+function fondDuHaut() {
+  const c = getComputedStyle(document.body).getPropertyValue($("#settings").open || window.scrollY > 20 ? "--sol" : "--ciel1").trim();
+  document.documentElement.style.backgroundColor = c;
+  $("meta[name=theme-color]").content = c;
+}
+const ecrire = (el, html) => { if (el.dataset.html !== html) { el.innerHTML = html; el.dataset.html = html; } };
+let dernierEcran = null, premierTrain = true;
+
+function peindre(e) {
+  dernierEcran = e;
+  const ecran = $("#ecran");
+  const cle = [e.ambiance, e.lieu, e.vehicule].join();
+  if (ecran.dataset.paysage !== cle) { // le paysage n'est redessiné que s'il change
+    ecran.dataset.paysage = cle;
+    const entree = premierTrain && (e.vehicule === "train" || e.vehicule === "tram") ? ' class="tr"' : "";
+    if (entree) premierTrain = false;
+    $("#paysage").innerHTML = `<use href="#ciel-${e.ambiance}"/><g transform="translate(0 32)"><use href="#lieu-${e.lieu}"/></g>`
+      + (e.ambiance === "pluie" ? `<use href="#pluie"/>` : "")
+      + `<g transform="translate(0 32)"><use href="#sol"/>${e.vehicule ? `<use${entree} href="#vehicule-${e.vehicule}"/>` : ""}</g>`;
+  }
+  const classes = `${e.ambiance} etat-${e.etat}`;
+  if (document.body.className !== classes) {
+    document.body.className = classes;
+    fondDuHaut();
+  }
+  $("#gare").textContent = e.gare;
+  const titre = $("#titre");
+  ecrire(titre, `<span class="bloc">${esc(e.titre)}</span>` + (e.mot
+    ? `<span class="mot${e.mot.length > 5 ? " mot-long" : ""}">${esc(e.mot)}</span>`
+    : `<span class="compte"><span class="minutes">${e.minutes}</span><span class="min">min</span></span>`));
+  titre.setAttribute("aria-label", `${e.titre} ${e.mot || (e.minutes ? `${e.minutes} minutes` : "")}, ${e.etiquette}`);
+  ecrire($("#depart"), (e.habituelle && !e.mot ? `<s class="habituelle">${e.habituelle}</s>` : "") + (e.heure ? `<span class="heure">${e.heure}</span>` : "")
+    + `<span class="etiquette">${esc(e.etiquette)}</span>` + (e.voie ? `<span class="voie">Voie ${esc(e.voie)}</span>` : ""));
+  $("#direction").textContent = e.direction;
+  const n = e.arrets.length;
+  ecrire($("#infos"), (n ? `<div class="trait" aria-hidden="true">${e.arrets.map((a) => `<span class="point${a.fait ? " fait" : ""}"></span>`).join('<span class="segment"></span>')}</div>
+    <ol class="arrets">${e.arrets.map((a, i) => `<li class="arret ${i === 0 ? "g" : i === n - 1 ? "d" : "m"}"><div class="arret-heure">${esc(a.h)}</div><div class="arret-nom">${esc(a.nom)}</div></li>`).join("")}</ol>` : "")
+    + `<p class="consigne">${e.consigne.map((l) => `<span>${l}</span>`).join("")}</p>`);
+  $("#planb").hidden = !e.bouton;
+  if (e.bouton) ecrire($("#planbTexte"), `<span class="planb-petit">${e.bouton.petit}</span><span class="planb-grand">${e.bouton.grand}</span>`);
+  if (e.feuille) ecrire($("#feuilleCorps"), `<h2 class="feuille-titre">${e.feuille.titre}</h2>` + e.feuille.options.map((o) =>
+    `<div class="option"><h3 class="option-titre">${esc(o.titre)}</h3>${o.note ? `<p class="petit">${esc(o.note)}</p>` : ""}<ol class="etapes">${o.etapes.map(([h, t]) =>
+      `<li class="etape"><span class="etape-heure">${h}</span><span>${t}</span></li>`).join("")}</ol></div>`).join("")
+    + `<p class="petit">${e.feuille.ter ? `Ton train : TER ${esc(e.feuille.ter)}<br>` : ""}${jourVu ? "Horaires prévus, sans les retards" : releve ? `Relevé SNCF de ${num(releve)}` : ""}</p>`);
+  else if ($("#feuille").open) $("#feuille").close();
+}
+
+function afficherSegment() {
+  document.querySelectorAll(".onglet").forEach((b) => {
+    const actif = b.dataset.mode === (jourVu ? sensVu() : mode);
+    b.setAttribute("aria-pressed", String(actif));
+    b.classList.toggle("actif", actif);
+    if (b.dataset.mode === "auto") b.textContent = jourVu ? "Aujourd'hui" : "Auto";
+  });
+}
+
+// L'écran est dessiné pour 440 points de large : on l'ajuste aux autres téléphones.
+function ajuster() {
+  const z = Math.min(1, document.documentElement.clientWidth / 440);
+  // Dans un onglet Safari, l'heure de l'iPhone est au-dessus de la page : la marge prévue pour elle est inutile.
+  const haut = navigator.standalone || matchMedia("(display-mode: standalone)").matches ? 0 : 52;
+  document.documentElement.style.setProperty("--haut", haut + "px");
+  document.documentElement.style.setProperty("--z", z);
+  document.documentElement.style.setProperty("--h", Math.max(956, Math.floor(window.innerHeight / z) + haut) + "px");
+}
+
+// ================================= MAIN =================================
+let etat = null, releve = null;
+const cleVue = () => jourVu ? jourVu + sensVu() + reglages.heures.join() : "";
+// Recalcule l'écran avec les dernières infos reçues : le compte à rebours reste juste entre deux relevés.
+function afficher() {
+  if (!etat || etat.cle !== cleVue()) return;
+  const { feed, pos } = etat;
+  const now = maintenant();
+  if (jourVu) return peindre(composer(conseiller(feed, now, null, sensVu()), now, { jour: jourVu }));
+  const perime = !DEMO && feed.perime_apres && new Date() > new Date(feed.perime_apres) ? new Date(feed.collecte_le) : null;
+  releve = DEMO ? now : new Date(feed.verifie_le || feed.collecte_le);
+  $("#maj").textContent = hhmm(releve);
+  const v = conseiller(feed, now, pos, mode);
+  peindre(composer(v, now, { perime, sansZone: DEMO ? "Exemple" : pos ? "Entre deux gares" : "Position inconnue" }));
+}
+
+let enCours = false, aRefaire = false;
+async function actualiser() {
+  if (enCours) { aRefaire = true; return; }
+  enCours = true;
+  $("#refresh").disabled = true;
+  if (jourVu && jourVu <= enJour(new Date())) { jourVu = null; afficherSegment(); } // ce jour est arrivé : retour au direct
+  const cle = cleVue();
+  try {
+    const [feed, pos] = await Promise.all(jourVu ? [chargerJour(jourVu, sensVu()), null] : [charger(), DEMO ? GARES[DEMO_GARE] || null : position()]);
+    if (cle !== cleVue()) return; // tu as changé de jour ou de trajet entre-temps
+    etat = { feed, pos, cle };
+    afficher();
+  } catch (e) {
+    if (cle !== cleVue()) return;
+    etat = null;
+    peindre(composerErreur(e.message || HORS_LIGNE, releve));
+  } finally {
+    enCours = false;
+    $("#refresh").disabled = false;
+    if (aRefaire) { aRefaire = false; actualiser(); }
+  }
+}
+
+// ============================== RÉGLAGES ================================
+function voirJour(jour) {
+  jourVu = jour && jour > enJour(new Date()) ? jour : null;
+  if (jourVu && mode === "auto") mode = "matin";
+  if (!jourVu) mode = "auto";
+  afficherSegment();
+  window.scrollTo(0, 0);
+  actualiser();
+}
+let dateChoisie = false;
+$("#jour").addEventListener("change", () => { dateChoisie = true; });
+$("#voirJour").onclick = () => { const j = $("#jour").value; $("#settings").close(""); voirJour(j); };
+
+function ouvrirReglages() {
+  const dans = (n) => { const d = new Date(); d.setDate(d.getDate() + n); return enJour(d); };
+  $("#jour").min = dans(0); $("#jour").max = dans(90);
+  $("#jour").value = jourVu || dans(1);
+  dateChoisie = false;
+  ["h1", "h2", "h3", "h4"].forEach((id, i) => ($("#" + id).value = reglages.heures[i] || ""));
+  $("#seuil").value = reglages.seuilRetardMin;
+  $("#corresp").value = reglages.correspondanceMin;
+  $("#settings").returnValue = "";
+  $("#settings").showModal();
+  fondDuHaut();
+}
+$("#settings").addEventListener("close", () => {
+  fondDuHaut();
+  if ($("#settings").returnValue !== "save") return;
+  reglages.heures = ["h1", "h2", "h3", "h4"].map((id, i) => $("#" + id).value || DEFAUTS.heures[i]);
+  reglages.seuilRetardMin = +$("#seuil").value || DEFAUTS.seuilRetardMin;
+  reglages.correspondanceMin = +$("#corresp").value || DEFAUTS.correspondanceMin;
+  store.set("reglages", reglages);
+  if (dateChoisie) voirJour($("#jour").value); else actualiser();
+});
+$("#openSettings").onclick = ouvrirReglages;
+$("#annuler").onclick = () => $("#settings").close("");
+$("#refresh").onclick = actualiser;
+$("#planb").onclick = () => dernierEcran.bouton.action ? dernierEcran.bouton.action() : (window.scrollTo(0, 0), $("#feuille").showModal());
+$("#fermer").onclick = () => $("#feuille").close();
+$("#feuille").addEventListener("click", (ev) => { if (ev.target === $("#feuille")) $("#feuille").close(); });
+document.querySelectorAll(".onglet").forEach((b) => (b.onclick = () => { mode = b.dataset.mode; if (mode === "auto") jourVu = null; afficherSegment(); afficher(); actualiser(); }));
+document.addEventListener("visibilitychange", () => { if (!document.hidden) actualiser(); });
+window.addEventListener("resize", ajuster);
+window.addEventListener("scroll", fondDuHaut, { passive: true });
+setInterval(() => { if (!document.hidden) actualiser(); }, 60000);
+setInterval(() => { if (!document.hidden && !enCours) afficher(); }, 10000);
+
+// ================================ DÉMO ==================================
+// ?demo : Auto = matin normal, Matin = 8h16 supprimé, Soir = 18h19 supprimé.
+// ?demo=talence : à Talence, 8h58 en retard. ?demo=bordeaux : le soir à Bordeaux.
+function demoFeed(quoi, x = {}) {
+  const s = (h) => { const [H, M] = h.split(":").map(Number); return H * 3600 + M * 60; };
+  const passages = [], noms = { A: "Arcachon", L: "Libourne", B: "Bordeaux Saint-Jean", M: "Lesparre", C: "Macau", P: "Pessac" };
+  if (quoi === TALENCE) x = { m3: { r: 900 } };
+  if (quoi === BORDEAUX) x = { s1: { an: 1 }, s5: { r: 240 } };
+  if (quoi === "matin") x = { m1: { an: 1 } };
+  if (quoi === "soir") x = { s1: { an: 1 } };
+  const train = (n, de, ...arrets) => arrets.forEach(([g, h], i) => {
+    const o = x[n] || {}, p = { n, de, s: GARES[g].uic, v: o.v || "1", an: o.an, x: o.x };
+    if (i) { p.a = s(h); p.ra = o.r; }
+    if (i < arrets.length - 1) { p.d = s(h); p.rd = o.r; }
+    passages.push(p);
+  });
+  const G = GUJAN, T = TALENCE, B = BLANQUEFORT, P = PESSAC, J = BORDEAUX;
+  train("m1", "B", [G, "08:16"], [P, "08:48"], [T, "08:51"], [J, "08:58"]);
+  train("m2", "B", [G, "08:47"], [P, "09:22"], [T, "09:25"], [J, "09:31"]);
+  train("m3", "M", [J, "08:53"], [T, "08:58"], [B, "09:18"]);
+  train("m4", "M", [J, "10:52"], [T, "10:58"], [B, "11:18"]);
+  train("s1", "P", [B, "18:19"], [T, "18:37"], [P, "18:40"]);
+  train("s2", "B", [B, "18:46"], [T, "19:05"], [J, "19:10"]);
+  train("s3", "A", [J, "18:33"], [T, "18:38"], [P, "18:41"], [G, "19:14"]);
+  train("s4", "A", [J, "19:03"], [T, "19:08"], [P, "19:11"], [G, "19:43"]);
+  train("s5", "A", [J, "19:31"], [T, "19:37"], [P, "19:40"], [G, "20:12"]);
+  train("s6", "P", [B, "19:18"], [T, "19:36"], [P, "19:39"]);
+  train("s7", "A", [J, "20:02"], [T, "20:07"], [P, "20:10"], [G, "20:42"]);
+  const d = new Date();
+  return { jour: `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`, noms, passages };
+}
+
+ajuster();
+afficherSegment();
+actualiser();
+</script>
+</body>
+</html>
