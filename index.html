@@ -410,10 +410,11 @@ const maintenant = () => jourVu && autre() ? aujourdhuiA(heureVue(sensVu())) : j
 
 // ============================ DONNÉES SNCF ==============================
 const HORS_LIGNE = "Pas de connexion";
-let dernier = null; // { le, feed }
+let dernier = null; // { le, feed, cle }
 async function charger() {
   if (DEMO) return demoFeed(DEMO_GARE ? DEMO_QUOI : mode);
-  if (dernier && Date.now() - dernier.le < 30000) return dernier.feed;
+  const cle = cleTrajet(); // un relevé demandé pour un autre trajet ne sert pas à celui-ci
+  if (dernier && dernier.cle === cle && Date.now() - dernier.le < 30000) return dernier.feed;
   const petits = autre() ? [] : lireArrets(), prevus = autre() ? prevusDuJour() : null;
   const apis = autre() ? parQuatre([...new Set([trajet.de, trajet.vers, ...RELAIS])].map((g) => TOUTES[g].uic)) : APIS;
   let reps;
@@ -427,7 +428,7 @@ async function charger() {
   ajouterArrets(feed, await petits);
   completer(feed);
   if (prevus) for (const x of await prevus) fusionner(feed, x);
-  dernier = { le: Date.now(), feed };
+  dernier = { le: Date.now(), feed, cle };
   return feed;
 }
 
@@ -634,6 +635,39 @@ function fusionner(feed, prevu) {
   feed.arrets = new Map(feed.arrets || []);
   for (const [n, l] of prevu.arrets) feed.arrets.set(n, reunir(feed.arrets.get(n), l));
 }
+// ---------- Trajet habituel : quand le direct ne propose rien ----------
+// Le direct s'arrête à 3 heures : on regarde alors les horaires prévus. Rend null pendant la recherche, ou si elle échoue.
+const secours = new Map();
+function avecPrevus(feed, now) {
+  const debut = new Date(now); debut.setHours(now.getHours() - now.getHours() % 2, 0, 0, 0);
+  const cle = +debut, vu = secours.get(cle);
+  if (!vu || (!vu.lus && now - vu.le > 60000)) {
+    secours.set(cle, { le: +now });
+    Promise.all([[GUJAN, BLANQUEFORT], [BLANQUEFORT, GUJAN]].map(([a, b]) => lirePrevu(enJour(now), a, b, debut, true)))
+      .then((lus) => { secours.set(cle, { lus }); afficher(); }, () => {});
+  }
+  if (!vu || !vu.lus || vu.lus[0].jour !== feed.jour) return null;
+  const tout = { ...feed, passages: [...feed.passages], complet: true };
+  for (const x of vu.lus) fusionner(tout, x);
+  return tout;
+}
+const ABSENT = / pas annoncé$|^Pas de |^Rien après /; // ce train n'est pas connu
+function conseillerHabituel(feed, now, pos) {
+  const v = conseiller(feed, now, pos, mode), a = v.attente;
+  const rien = !a && !v.abord && !v.enTram && !(v.panne ? v.planB.length : v.conseil);
+  const inconnu = !!v.panne && ABSENT.test(v.raison), incomplet = /pas encore annoncé/.test(v.infoCourte || "");
+  if (DEMO || !(rien || inconnu || incomplet || (a && !a.demain))) return { v, feed };
+  const tout = avecPrevus(feed, now);
+  if (!tout) return { v, feed };
+  // En attente de ton train habituel : on ne change rien s'il est bien prévu aujourd'hui, sinon on cherche autour de son heure
+  const w = conseiller(tout, a ? max(now, plusMin(a.h, -60)) : now, pos, mode);
+  if ((a || incomplet) && !(w.panne && w.planB.length)) return { v, feed };
+  // Prévu, mais le direct n'en dit rien alors qu'il part bientôt : on ne le donne pas pour sûr
+  const t = w.conseil && w.conseil.etapes[0].train, doute = !!t && t.sansInfo && t.depart < plusMin(now, FENETRE_MIN);
+  if (doute && inconnu && !rien) return { v, feed };
+  return { v: { ...w, prevu: true, infoCourte: doute ? "Pas confirmé, vérifie en gare" : w.infoCourte }, feed: tout };
+}
+
 // Plus rien aujourd'hui : le premier train des jours suivants. Rend null pendant la recherche, false s'il n'y en a pas.
 const lendemains = new Map();
 function premierTrainSuivant(de, vers) {
@@ -731,7 +765,7 @@ function conseiller(feed, now, pos, force) {
   // ---------- Matin, à Gujan ----------
   function matinGujan() {
     const t1 = habituel(GUJAN, TALENCE, h1), t2 = habituel(TALENCE, BLANQUEFORT, h2);
-    if (!t1 && h1 > plusMin(now, FENETRE_MIN)) return attente("Ton train du matin", h1, GUJAN, TALENCE);
+    if (!t1 && !feed.complet && h1 > plusMin(now, FENETRE_MIN)) return attente("Ton train du matin", h1, GUJAN, TALENCE);
     const vivant = t1 && !t1.annule && !parti(t1);
     const suivant = apres(GUJAN, BORDEAUX, max(now, t1 ? t1.departPrevu : now), t1)[0];
     const parTalence = via(GUJAN, TALENCE, BLANQUEFORT, max(now, t1 ? t1.departPrevu : now), t1, corr);
@@ -743,7 +777,7 @@ function conseiller(feed, now, pos, force) {
     else if (t2 && t2.annule) panne = `Ton train de ${hh(t2.departPrevu)} à Talence est supprimé.`;
     else if (t2 && minEntre(t1.arrivee, t2.depart) < corr) panne = `Ton train de ${hh(t1.departPrevu)} a ${t1.retard} min de retard : tu risques de rater celui de ${hh(t2.departPrevu)} à Talence.`;
     else if (t2 && t2.retard >= reglages.seuilRetardMin) panne = `Ton train de ${hh(t2.departPrevu)} à Talence a ${t2.retard} min de retard.`;
-    else if (feed.prevu && !t2) panne = `Pas de train de ${hh(h2)} à Talence ce jour-là.`;
+    else if ((feed.prevu || feed.complet) && !t2) panne = `Pas de train de ${hh(h2)} à Talence ce jour-là.`;
     // 8h58 en retard mais attrapable : ton trajet habituel reste possible
     const attendre = vivant && t2 && !t2.annule && t2.depart >= plusMin(t1.arrivee, corr) ? { ...sol([tr(t1), tr(t2)], "Garder ton trajet habituel et attendre à Talence."), habituel: true } : null;
     const premier = !vivant;
@@ -791,7 +825,7 @@ function conseiller(feed, now, pos, force) {
   // ---------- Soir, à Blanquefort ----------
   function soirBlanquefort() {
     const t3 = habituel(BLANQUEFORT, PESSAC, h3);
-    if (!t3 && h3 > plusMin(now, FENETRE_MIN)) return attente("Ce soir", h3, BLANQUEFORT, PESSAC);
+    if (!t3 && !feed.complet && h3 > plusMin(now, FENETRE_MIN)) return attente("Ce soir", h3, BLANQUEFORT, PESSAC);
     const quand = max(now, t3 ? t3.departPrevu : now);
     const parBordeaux = via(BLANQUEFORT, BORDEAUX, GUJAN, quand, t3, corr);
     const autres = [via(BLANQUEFORT, TALENCE, GUJAN, quand, t3, 2), via(BLANQUEFORT, PESSAC, GUJAN, quand, t3, corr)]
@@ -811,7 +845,7 @@ function conseiller(feed, now, pos, force) {
     else if (parti(t3)) panne = `Ton train de ${hh(t3.departPrevu)} est déjà parti.`;
     else if (t3.retard >= reglages.seuilRetardMin && t4 && parBordeaux && parBordeaux.fin < conseil.fin)
       panne = `Ton train de ${hh(t3.departPrevu)} a ${t3.retard} min de retard : le plan B arrive avant.`;
-    else if (feed.prevu && !t4) panne = "Aucun train prévu ensuite à Pessac.";
+    else if ((feed.prevu || feed.complet) && !t4) panne = "Aucun train prévu ensuite à Pessac.";
     const raison = !t3 ? `${hh(h3)} ${now > plusMin(h3, 1) ? "déjà passé" : "pas annoncé"}` : t3.annule ? `${nom(t3)} supprimé` : parti(t3) ? `${nom(t3)} déjà parti` : !t4 ? "Rien après Pessac" : "Trop de retard";
     if (panne) return vue({ titre: "Ce soir", gare: BLANQUEFORT, panne, raison, suivant: raison !== "Trop de retard", passe: !t3 && now > plusMin(h3, 1), planB });
     return vue({ titre: "Ton train", conseil, planB,
@@ -1087,7 +1121,8 @@ function composer(v, now, o = {}) {
     return finir();
   }
 
-  const rouge = !o.jour && !!(v.panne || v.supprime);
+  const absent = !!v.prevu && !!v.panne && ABSENT.test(v.raison); // ton train ne roule pas aujourd'hui : rien d'anormal
+  const rouge = !o.jour && !absent && !!(v.panne || v.supprime);
   const s = v.panne ? v.planB[0] : v.conseil;
   const autres = v.panne ? v.planB.slice(1) : v.planB;
   if (rouge) { e.ambiance = "pluie"; e.vehicule = "signal"; }
@@ -1095,8 +1130,8 @@ function composer(v, now, o = {}) {
   if (!s) {
     e.etat = o.jour ? "neutre" : "supprime"; e.lieu = LIEU[v.zone] || LIEU[v.gare] || "bassin";
     e.titre = v.raison || "Rien d'annoncé"; e.mot = "Aucun train"; e.etiquette = "3 prochaines heures"; e.direction = "";
-    if (o.jour) { e.titre = sansTrain(v.raison); e.etiquette = "Horaire prévu"; e.vehicule = null; }
-    e.consigne = [v.passe ? "Ton train habituel est passé" : o.jour ? "Pas de train direct prévu" : "Pas de train direct annoncé", "Pense au tram ou au bus"];
+    if (o.jour || v.prevu) { e.titre = sansTrain(e.titre); e.etiquette = "Horaire prévu"; e.vehicule = null; }
+    e.consigne = [v.passe ? "Ton train habituel est passé" : o.jour || v.prevu ? "Pas de train direct prévu" : "Pas de train direct annoncé", "Pense au tram ou au bus"];
     return finir();
   }
 
@@ -1128,7 +1163,7 @@ function composer(v, now, o = {}) {
       chrono(dedans, true, `Descends à ${COURT[dedans.vers]}`);
       e.direction = dedans.vers;
     } else {
-      const verbe = v.panne ? `${v.raison}, ${reste ? COURT[t.vers] : v.suivant ? "suivant" : "prends"}`
+      const verbe = absent ? `${sansTrain(v.raison)}, train` : v.panne ? `${v.raison}, ${reste ? COURT[t.vers] : v.suivant ? "suivant" : "prends"}`
         : v.supprime ? `${hh(v.supprime.departPrevu)} supprimé, suivant`
         : passage(t.de) ? "Ton train arrive" : "Ton train part";
       chrono(t, reste, verbe);
@@ -1336,9 +1371,9 @@ function afficher() {
   const perime = !DEMO && feed.perime_apres && new Date() > new Date(feed.perime_apres) ? new Date(feed.collecte_le) : null;
   releve = DEMO ? now : new Date(feed.verifie_le || feed.collecte_le);
   $("#maj").textContent = hhmm(releve);
-  const v = autre() ? conseillerTrajet(feed, now, pos, ...bouts(sensTrajet(feed, now, pos))) : conseiller(feed, now, pos, mode);
+  const { v, feed: connu } = autre() ? { v: conseillerTrajet(feed, now, pos, ...bouts(sensTrajet(feed, now, pos))), feed } : conseillerHabituel(feed, now, pos);
   ajouterTram(v, now);
-  const e = composer(v, now, { perime, feed, pos, sansZone: DEMO ? "Exemple" : pos ? "Entre deux gares" : "Position inconnue" });
+  const e = composer(v, now, { perime, feed: connu, pos, sansZone: DEMO ? "Exemple" : pos ? "Entre deux gares" : "Position inconnue" });
   peindre(e);
   enRoute = !!(e.ligne || v.enTram);
   if (e.ligne && !autre()) suivreLigne(e.ligne);
