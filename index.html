@@ -52,7 +52,8 @@
 .point { width:18px; height:18px; border-radius:50%; box-sizing:border-box; border:5px solid currentColor }
 .fait { background:currentColor }
 .arrets { list-style:none; display:flex; margin:0; padding:0 }
-.arret { flex:1 }
+.arret { flex:1; min-width:0 }
+.arret-nom { overflow:hidden; text-overflow:ellipsis; white-space:nowrap }
 .g { text-align:left }
 .m { text-align:center }
 .d { text-align:right }
@@ -99,6 +100,7 @@
 .champ { flex:none; width:104px; height:46px; box-sizing:border-box; border:0; border-radius:11px; background:var(--clair); color:var(--sol); text-align:center; font-size:25px; font-weight:700; font-family:Outfit,system-ui,sans-serif; font-variant-numeric:tabular-nums }
 .champ-large { width:132px; font-family:inherit; font-size:21px; font-weight:800 }
 .champ-date { flex:1; width:auto; min-width:0; font-size:21px }
+.champ-gare { flex:1; width:auto; min-width:0; font-family:inherit; font-size:21px; text-align:left; text-overflow:ellipsis }
 .champ-voir { width:84px; font-family:inherit; font-size:21px; font-weight:800; background:var(--ligne) }
 .pluie { --chateau-x: 62px; --chateau-y: 2px }
 a { color: inherit }
@@ -123,6 +125,7 @@ dialog::backdrop { background: rgba(5,20,24,.62) }
 #feuille { margin: auto auto 0; max-height: 94%; overflow: auto; border-radius: 32px 32px 0 0 }
 #settings { margin: 0 auto; height: 100%; overflow: auto; background: var(--sol) }
 .champ { -webkit-appearance: none; appearance: none; padding: 0 }
+.champ-gare { padding: 0 38px 0 14px; background-image: linear-gradient(45deg, transparent 50%, var(--sol) 50%), linear-gradient(-45deg, transparent 50%, var(--sol) 50%); background-size: 9px 9px; background-position: right 22px center, right 13px center; background-repeat: no-repeat }
 .champ::-webkit-date-and-time-value { text-align: center; margin: 0 }
 </style>
 </head>
@@ -164,9 +167,10 @@ dialog::backdrop { background: rgba(5,20,24,.62) }
 <dialog id="feuille" aria-label="Plan B"><div class="feuille"><div id="feuilleCorps" class="feuille-corps"></div><div class="actions"><button type="button" class="action" id="fermer">Fermer</button></div></div></dialog>
 
 <dialog id="settings" aria-label="Réglages"><form method="dialog" class="reglages"><h1 class="feuille-titre" tabindex="-1" autofocus>Réglages</h1>
-<div class="groupe"><h2 class="sous-titre">Voir un autre jour</h2><div class="ligne-reglage"><label for="jour">Jour</label><input class="champ champ-date" id="jour" type="date"><button type="button" class="champ champ-voir" id="voirJour">Voir</button></div></div>
-<div class="groupe"><h2 class="sous-titre">Tes trains habituels</h2><div class="ligne-reglage"><label for="h1">Gujan → Talence</label><input class="champ" id="h1" type="time"></div><div class="ligne-reglage"><label for="h2">Talence → Blanquefort</label><input class="champ" id="h2" type="time"></div><div class="ligne-reglage"><label for="h3">Blanquefort → Pessac</label><input class="champ" id="h3" type="time"></div><div class="ligne-reglage"><label for="h4">Pessac → Gujan</label><input class="champ" id="h4" type="time"></div></div>
-<div class="groupe"><h2 class="sous-titre">En minutes</h2><div class="ligne-reglage"><label for="seuil">Plan B si retard de</label><input class="champ" id="seuil" type="number" min="1" max="60" inputmode="numeric"></div><div class="ligne-reglage"><label for="corresp">Pour changer de train</label><input class="champ" id="corresp" type="number" min="1" max="30" inputmode="numeric"></div></div>
+<div class="groupe"><h2 class="sous-titre">Ton trajet</h2><div class="menu" role="group" aria-label="Quel trajet"><button type="button" class="onglet" data-trajet="habituel">Habituel</button><button type="button" class="onglet" data-trajet="autre">Autre trajet</button></div><div class="ligne-reglage" data-si="autre"><label for="de">Départ</label><select class="champ champ-gare" id="de"></select></div><div class="ligne-reglage" data-si="autre"><label for="vers">Arrivée</label><select class="champ champ-gare" id="vers"></select></div></div>
+<div class="groupe"><h2 class="sous-titre">Voir un autre jour</h2><div class="ligne-reglage" data-si="autre"><label for="heure">Aller à partir de</label><input class="champ" id="heure" type="time"></div><div class="ligne-reglage" data-si="autre"><label for="heure2">Retour à partir de</label><input class="champ" id="heure2" type="time"></div><div class="ligne-reglage"><label for="jour">Jour</label><input class="champ champ-date" id="jour" type="date"><button type="button" class="champ champ-voir" id="voirJour">Voir</button></div></div>
+<div class="groupe" data-si="habituel"><h2 class="sous-titre">Tes trains habituels</h2><div class="ligne-reglage"><label for="h1">Gujan → Talence</label><input class="champ" id="h1" type="time"></div><div class="ligne-reglage"><label for="h2">Talence → Blanquefort</label><input class="champ" id="h2" type="time"></div><div class="ligne-reglage"><label for="h3">Blanquefort → Pessac</label><input class="champ" id="h3" type="time"></div><div class="ligne-reglage"><label for="h4">Pessac → Gujan</label><input class="champ" id="h4" type="time"></div></div>
+<div class="groupe"><h2 class="sous-titre">En minutes</h2><div class="ligne-reglage" data-si="habituel"><label for="seuil">Plan B si retard de</label><input class="champ" id="seuil" type="number" min="1" max="60" inputmode="numeric"></div><div class="ligne-reglage"><label for="corresp">Pour changer de train</label><input class="champ" id="corresp" type="number" min="1" max="30" inputmode="numeric"></div></div>
 <div class="groupe"><div class="ligne-reglage"><span>Relevé SNCF de <span class="num" id="maj">--:--</span></span><button type="button" class="champ champ-large" id="refresh">Actualiser</button></div><p class="petit">Données SNCF (ODbL) : <a href="https://trainnomade.fr/api/" target="_blank" rel="noopener">Train Nomade</a> et <a href="https://transitous.org/sources/" target="_blank" rel="noopener">Transitous</a>. <a href="https://github.com/booga35000/horaire-mon-train/issues" target="_blank" rel="noopener">Contact</a>.</p></div>
 <div class="actions"><button type="button" class="action action2" id="annuler">Annuler</button><button type="submit" class="action" value="save">Enregistrer</button></div></form></dialog>
 
@@ -189,7 +193,8 @@ const GARES = {
 };
 // Temps réel SNCF rediffusé par Train Nomade : sans clé, de -30 min à +3 h, 4 gares au plus par adresse.
 const uics = Object.values(GARES).map((g) => g.uic);
-const APIS = [uics.slice(0, 4), uics.slice(4)].map((l) => `https://api.trainnomade.fr/gare/${l.join(",")}.json`);
+const parQuatre = (l) => [l.slice(0, 4), l.slice(4)].filter((x) => x.length).map((x) => `https://api.trainnomade.fr/gare/${x.join(",")}.json`);
+const APIS = parQuatre(uics);
 // Petits arrêts entre tes gares, lus seulement quand tu es dans le train.
 const ARRETS = {
   "Le Teich":        { uic: "87582601", lat: 44.6325, lon: -1.0256, ligne: "gujan" },
@@ -202,6 +207,124 @@ const ARRETS = {
   "Le Bouscat":      { uic: "87738096", lat: 44.8709, lon: -0.6140, ligne: "blanquefort" },
   "Bruges":          { uic: "87581736", lat: 44.8870, lon: -0.6094, ligne: "blanquefort" },
 };
+// Gares proposées pour un autre trajet : la Gironde et les villes reliées à Bordeaux en TER (données ouvertes SNCF).
+const TOUTES = { ...GARES };
+`Agen|87586008|44.2083|0.6209
+Aiguillon|87586693|44.2987|0.3352
+Angoulême|87583005|45.6536|0.1646
+Arbanats|87582726|44.6744|-0.3955
+Arcachon|87582668|44.659|-1.1652
+Arengosse|87671479|44.007|-0.8094
+Artix|87672212|43.3931|-0.5702
+Aubie - Saint-Antoine|87491233|45.0151|-0.4199
+Barsac|87582759|44.6054|-0.3216
+Bassens|87581850|44.9013|-0.5223
+Bayonne|87673004|43.4968|-1.4703
+Beautiran|87582700|44.701|-0.4502
+Bègles|87581801|44.7995|-0.5552
+Bergerac|87584268|44.8571|0.4892
+Biarritz|87673400|43.4594|-1.5459
+Bruges|87581736|44.887|-0.6094
+Cadaujac|87582684|44.7521|-0.5376
+Castillon-la-Bataille|87584136|44.857|-0.0407
+Caudéran-Mérignac|87581538|44.8429|-0.6274
+Caudrot|87582841|44.5801|-0.1453
+Cavignac|87491217|45.1052|-0.3822
+Cenon|87581595|44.8563|-0.5336
+Cérons|87582742|44.6323|-0.3405
+Chalais|87583690|45.2708|0.0436
+Châtelaillon-Plage|87485110|46.0783|-1.0909
+Coutras|87584516|45.0366|-0.1317
+Cubzac-les-Ponts|87491266|44.9729|-0.4591
+Dax|87673202|43.7205|-1.0503
+Facture-Biganos|87582478|44.6374|-0.9662
+Gardonne|87584235|44.8348|0.3319
+Gauriaguet|87491225|45.0543|-0.3993
+Gazinet-Cestas|87582403|44.7722|-0.6995
+Gironde-sur-Dropt|87582858|44.5833|-0.092
+Guéthary|87673459|43.4253|-1.6099
+Hendaye|87677005|43.3531|-1.7817
+Jonzac|87491142|45.4387|-0.4416
+La Couronne|87583617|45.6046|0.1012
+La Gorp|87584755|44.9288|-0.4964
+La Grave d'Ambarès|87491274|44.9356|-0.477
+La Hume|87582635|44.6399|-1.116
+La Réole|87582866|44.5797|-0.0306
+La Rochelle|87485003|46.1527|-1.1453
+La Teste-de-Buch|87582643|44.6369|-1.1429
+Labouheyre|87582551|44.2106|-0.9209
+Lalinde|87584441|44.8396|0.7428
+Lamothe-Landerron|87582882|44.5628|0.0451
+Langon|87582775|44.5554|-0.2555
+Le Bouscat Sainte-Germaine|87738096|44.8709|-0.614
+Le Buisson-de-Cadouin|87595751|44.8472|0.9082
+Le Teich|87582601|44.6325|-1.0256
+Le Verdon-sur-Mer|87581389|45.5492|-1.0651
+Les Deux Jumeaux|87677104|43.37|-1.7644
+Les Églisottes-et-Chalaures|87584532|45.0942|-0.0438
+Lesparre|87581314|45.3035|-0.9454
+Libourne|87584052|44.9159|-0.2363
+Limoges Bénédictins|87592006|45.8361|1.2674
+Ludon-Médoc|87581181|44.9744|-0.6118
+Macau|87581199|45.0041|-0.62
+Marcheprime|87582445|44.6905|-0.8538
+Margaux|87581215|45.0358|-0.6854
+Marmande|87586545|44.503|0.168
+Mauzac-et-Grand-Castang|87584466|44.8558|0.79
+Mérignac Arlac|87278259|44.8266|-0.6261
+Mont-de-Marsan|87671016|43.8849|-0.5047
+Montendre|87491183|45.2805|-0.3962
+Montmoreau|87583674|45.3983|0.138
+Montpon-Ménestérol|87595322|45.0063|0.1593
+Morcenx|87673103|44.0336|-0.9086
+Moulis - Listrac|87581231|45.084|-0.7447
+Mussidan|87595298|45.0343|0.3541
+Orthez|87672253|43.4842|-0.7678
+Parempuyre|87581710|44.9447|-0.6193
+Pau|87672006|43.2918|-0.3696
+Pauillac|87581256|45.2038|-0.7551
+Périgueux|87595009|45.1874|0.7079
+Pessac Alouette|87581793|44.7934|-0.6596
+Podensac|87582734|44.649|-0.3589
+Pointe de Grave|87581397|45.5671|-1.0659
+Pons|87491100|45.5781|-0.5389
+Port-Sainte-Marie|87586107|44.2504|0.3905
+Portets|87582718|44.693|-0.4254
+Preignac|87582767|44.5783|-0.3022
+Puyoô|87672279|43.5245|-0.9108
+Rochefort|87485144|45.9472|-0.9636
+Saint-Aigulin - La Roche-Chalais|87584540|45.1573|-0.019
+Saint-André-de-Cubzac|87491241|44.9913|-0.4405
+Saint-Astier|87595249|45.139|0.5228
+Saint-Cyprien|87595777|44.8633|1.0435
+Saint-Denis-de-Pile|87584508|44.9786|-0.1981
+Saint-Émilion|87584102|44.8812|-0.1592
+Saint-Jean-de-Luz - Ciboure|87677120|43.3858|-1.6612
+Saint-Loubès|87584730|44.9224|-0.4333
+Saint-Macaire|87582825|44.5686|-0.2271
+Saint-Mariens - Saint-Yzan|87491209|45.1391|-0.3918
+Saint-Martin-d'Oney|87671495|43.9301|-0.6517
+Saint-Médard-d'Eyrans|87582692|44.7169|-0.5057
+Saint-Médard-de-Guizières|87584607|45.0156|-0.0488
+Saint-Pierre-d'Aurillac|87582833|44.5752|-0.1876
+Saint-Seurin-sur-l'Isle|87584615|45.0114|-0.0027
+Saint-Sulpice - Izon|87584722|44.9143|-0.3921
+Saint-Vincent-de-Tyrosse|87673277|43.6577|-1.3065
+Sainte-Bazeille|87586479|44.5327|0.0931
+Sainte-Eulalie - Carbon-Blanc|87491282|44.8978|-0.494
+Sainte-Foy-la-Grande|87584193|44.8369|0.2215
+Saintes|87491001|45.7487|-0.6179
+Sarlat-la-Canéda|87595827|44.877|1.2203
+Siorac-en-Périgord|87595769|44.8197|0.9845
+Soulac-sur-Mer|87581371|45.5082|-1.1176
+Thiviers|87595124|45.419|0.9213
+Tonneins|87586651|44.3928|0.3141
+Trémolat|87584474|44.8625|0.8303
+Vayres|87584714|44.8972|-0.3169
+Vélines|87584177|44.852|0.1037
+Villenave-d'Ornon|87581835|44.7683|-0.5473
+Ychoux|87582536|44.3293|-0.946
+Ygos-Saint-Saturnin|87671487|43.9782|-0.7362`.split("\n").forEach((l) => { const [nom, uic, lat, lon] = l.split("|"); TOUTES[nom] = { uic, lat: +lat, lon: +lon }; });
 const PAR_UIC = new Map(Object.entries({ ...GARES, ...ARRETS }).map(([nom, g]) => [g.uic, { ...g, nom }]));
 // Ton train est celui qui part au plus près de l'heure réglée, à cet écart près (minutes).
 const TOLERANCE_MIN = 12;
@@ -221,6 +344,14 @@ const store = {
 store.del("cle"); store.del("gares"); store.del("mode"); // restes des anciennes versions
 let reglages = Object.assign({}, DEFAUTS, store.get("reglages", {}));
 if (reglages.heures.join() === "08:17,09:04,18:22,") reglages.heures = DEFAUTS.heures; // horaires d'avant le 13/12/2026
+// Autre trajet que l'habituel. Les heures servent quand on regarde un autre jour.
+const TRAJET = { actif: false, de: GUJAN, vers: "La Gorp", heure: "08:00", heure2: "17:00" };
+let trajet = { ...TRAJET, ...store.get("trajet", {}) };
+if (!TOUTES[trajet.de] || !TOUTES[trajet.vers] || trajet.de === trajet.vers) trajet = { ...TRAJET };
+const autre = () => trajet.actif && !DEMO;
+const RELAIS = [BORDEAUX, TALENCE, PESSAC]; // gares où l'on peut changer de train
+const heureVue = (sens) => sens === "soir" ? trajet.heure2 : trajet.heure;
+const bouts = (sens) => sens === "soir" ? [trajet.vers, trajet.de] : [trajet.de, trajet.vers];
 let mode = "auto"; // on revient toujours sur Auto à l'ouverture
 
 // =============================== OUTILS =================================
@@ -243,7 +374,7 @@ function distanceKm(a, b) {
 }
 const sensVu = () => mode === "soir" ? "soir" : "matin";
 // Autre jour : on se place 20 min avant ton train habituel, pour voir toute la suite du trajet.
-const maintenant = () => jourVu ? plusMin(aujourdhuiA(reglages.heures[sensVu() === "soir" ? 2 : 0]), -20) : DEMO ? aujourdhuiA(DEMO_HEURE[DEMO_QUOI] ? DEMO_HEURE[DEMO_QUOI] : mode === "soir" ? "18:05" : "07:55") : new Date();
+const maintenant = () => jourVu && autre() ? aujourdhuiA(heureVue(sensVu())) : jourVu ? plusMin(aujourdhuiA(reglages.heures[sensVu() === "soir" ? 2 : 0]), -20) : DEMO ? aujourdhuiA(DEMO_HEURE[DEMO_QUOI] ? DEMO_HEURE[DEMO_QUOI] : mode === "soir" ? "18:05" : "07:55") : new Date();
 
 // ============================ DONNÉES SNCF ==============================
 const HORS_LIGNE = "Pas de connexion";
@@ -251,17 +382,19 @@ let dernier = null; // { le, feed }
 async function charger() {
   if (DEMO) return demoFeed(DEMO_GARE ? DEMO_QUOI : mode);
   if (dernier && Date.now() - dernier.le < 30000) return dernier.feed;
-  const petits = lireArrets();
+  const petits = autre() ? [] : lireArrets(), prevus = autre() ? prevusDuJour() : null;
+  const apis = autre() ? parQuatre([...new Set([trajet.de, trajet.vers, ...RELAIS])].map((g) => TOUTES[g].uic)) : APIS;
   let reps;
-  try { reps = await Promise.all(APIS.map((u) => fetch(u))); }
+  try { reps = await Promise.all(apis.map((u) => fetch(u))); }
   catch (e) { throw new Error(HORS_LIGNE); }
   if (reps.some((r) => r.status === 429)) throw new Error("Trop de demandes à la fois");
   const ko = reps.find((r) => !r.ok);
   if (ko) throw new Error(`Le service répond : erreur ${ko.status}`);
-  const [a, b] = await Promise.all(reps.map((r) => r.json()));
+  const [a, b = { noms: {}, passages: [] }] = await Promise.all(reps.map((r) => r.json()));
   const feed = { ...a, noms: { ...b.noms, ...a.noms }, passages: a.passages.concat(b.jour === a.jour ? b.passages : []) };
   ajouterArrets(feed, await petits);
   completer(feed);
+  if (prevus) for (const x of await prevus) fusionner(feed, x);
   dernier = { le: Date.now(), feed };
   return feed;
 }
@@ -293,6 +426,12 @@ async function suivreLigne(ligne) {
 // Arrêts du train t, de ta montée à ta descente. Rien si les arrêts intermédiaires ne sont pas connus.
 function arretsDuTrain(feed, t) {
   const [A, M, J] = feed.jour.split("-").map(Number), date = (s) => new Date(A, M - 1, J, 0, 0, s);
+  if (feed.arrets) {
+    const tous = feed.arrets.get(t.n) || [], rang = (g) => tous.findIndex((x) => distanceKm(x, TOUTES[g]) < 0.8);
+    const i = rang(t.de), j = rang(t.vers), retard = Math.max(t.retard, minEntre(t.arriveePrevue, t.arrivee));
+    if (i < 0 || j <= i) return null;
+    return tous.slice(i, j + 1).map((x) => ({ nom: nomCourt(x), lat: x.lat, lon: x.lon, arrivee: plusMin(date(x.a), retard), depart: plusMin(date(x.d), retard) }));
+  }
   const l = feed.passages.filter((p) => p.n === t.n && !p.x && PAR_UIC.has(p.s)).map((p) => {
     const g = PAR_UIC.get(p.s), a = p.a ?? p.d, d = p.d ?? p.a;
     return { nom: COURT[g.nom] || g.nom, lat: g.lat, lon: g.lon, uic: p.s, petit: !!g.ligne, arrivee: date(a + (p.ra || 0)), depart: date(d + (p.rd || p.ra || 0)) };
@@ -399,39 +538,86 @@ const HORAIRES = "https://api.transitous.org/api/v5/stoptimes";
 const PAS_PUBLIE = "Aucun horaire trouvé pour ce jour";
 const joursCharges = new Map();
 async function chargerJour(jour, sens) {
-  const cle = jour + sens + reglages.heures.join();
-  if (joursCharges.has(cle)) return joursCharges.get(cle);
+  if (autre()) return lirePrevu(jour, ...bouts(sens), plusMin(aujourdhuiA(heureVue(sens)), -10), true);
   const [de, vers] = sens === "soir" ? [BLANQUEFORT, GUJAN] : [GUJAN, BLANQUEFORT];
-  const debut = plusMin(aujourdhuiA(reglages.heures[sens === "soir" ? 2 : 0]), -30);
+  return lirePrevu(jour, de, vers, plusMin(aujourdhuiA(reglages.heures[sens === "soir" ? 2 : 0]), -30));
+}
+// Chaque réponse ne donne qu'une partie des arrêts d'un train : on les réunit, dans l'ordre des heures
+function reunir(a = [], b) {
+  const vus = new Set(a.map((x) => x.nom));
+  return a.concat(b.filter((x) => !vus.has(x.nom))).sort((x, y) => x.a - y.a);
+}
+async function lirePrevu(jour, de, vers, debut, large) {
+  const cle = [jour, de, vers, +debut].join();
+  if (joursCharges.has(cle)) return joursCharges.get(cle);
+  const gares = large ? Object.fromEntries([...new Set([de, vers, ...RELAIS])].map((g) => [g, TOUTES[g]])) : GARES;
   const demande = (g, quand, arrivees) => fetch(`${HORAIRES}?${new URLSearchParams({
-    center: `${GARES[g].lat},${GARES[g].lon}`, radius: 800, exactRadius: true, mode: "REGIONAL_RAIL",
-    time: quand.toISOString(), arriveBy: arrivees, n: 24, fetchStops: true })}`);
+    center: `${gares[g].lat},${gares[g].lon}`, radius: 800, exactRadius: true, mode: "REGIONAL_RAIL",
+    time: quand.toISOString(), arriveBy: arrivees, n: large ? 50 : 24, fetchStops: true })}`, large ? { signal: AbortSignal.timeout(12000) } : {});
   let reps;
-  try { reps = await Promise.all([demande(de, debut, false), demande(vers, plusMin(debut, 300), true)]); }
+  try { reps = await Promise.all([demande(de, debut, false), demande(vers, plusMin(debut, large ? 600 : 300), true)]); }
   catch (e) { throw new Error(HORS_LIGNE); }
   if (reps.some((r) => r.status === 429)) throw new Error("Trop de demandes à la fois");
   const ko = reps.find((r) => !r.ok);
   if (ko) throw new Error(`Le service répond : erreur ${ko.status}`);
-  const base = minuit(jour), noms = {}, passages = new Map();
+  const base = minuit(jour), noms = {}, passages = new Map(), arrets = new Map();
   // Le même numéro de train revient chaque jour : on ne garde que les passages du jour choisi (jusqu'à 3 h du matin).
   const sec = (iso) => { const x = iso ? Math.round((new Date(iso) - base) / 1000) : -1; return x >= 0 && x < 97200 ? x : null; };
   for (const t of (await Promise.all(reps.map((r) => r.json()))).flatMap((r) => r.stopTimes || [])) {
     const n = t.tripShortName || t.tripId, dest = (t.tripTo && t.tripTo.name) || t.headsign || "";
     noms[dest] = dest.replace("Talence-Médoquine", TALENCE);
+    if (large) {
+      const l = [...(t.previousStops || []), t.place, ...(t.nextStops || [])].map((x) => ({ nom: x.name, lat: x.lat, lon: x.lon, a: sec(x.scheduledArrival || x.scheduledDeparture), d: sec(x.scheduledDeparture || x.scheduledArrival) }));
+      if (l.every((x) => x.a !== null)) arrets.set(n, reunir(arrets.get(n), l));
+    }
     for (const a of [...(t.previousStops || []), t.place, ...(t.nextStops || [])]) {
-      const g = Object.keys(GARES).find((k) => distanceKm(a, GARES[k]) < 0.8);
+      const g = Object.keys(gares).find((k) => distanceKm(a, gares[k]) < 0.8);
       if (!g) continue;
       if (sec(a.scheduledArrival) === null && sec(a.scheduledDeparture) === null) continue;
-      const k = n + "@" + g, p = passages.get(k) || { n, de: dest, s: GARES[g].uic };
+      const k = n + "@" + g, p = passages.get(k) || { n, de: dest, s: gares[g].uic };
       p.a = p.a ?? sec(a.scheduledArrival); p.d = p.d ?? sec(a.scheduledDeparture);
       p.an = p.an || !!(t.cancelled || t.tripCancelled || a.cancelled);
       passages.set(k, p);
     }
   }
   if (!passages.size) throw new Error(PAS_PUBLIE);
-  const feed = { jour, noms, passages: [...passages.values()], prevu: true };
+  const feed = { jour, noms, passages: [...passages.values()], prevu: true, arrets };
   joursCharges.set(cle, feed);
   return feed;
+}
+
+// ---------- Autre trajet : le direct, complété par les horaires prévus ----------
+// Le relevé en direct s'arrête à 3 heures : les horaires prévus donnent la suite, et la liste des arrêts.
+async function prevusDuJour() {
+  const d = new Date(), jour = enJour(d);
+  d.setHours(Math.max(0, d.getHours() - d.getHours() % 2 - 2), 0, 0, 0);
+  const lus = await Promise.all(["matin", "soir"].map((s) => lirePrevu(jour, ...bouts(s), d, true).catch(() => null)));
+  return lus.filter(Boolean);
+}
+function fusionner(feed, prevu) {
+  if (prevu.jour !== feed.jour) return;
+  const vus = new Set(feed.passages.map((p) => p.n + "@" + p.s));
+  feed.passages = feed.passages.concat(prevu.passages.filter((p) => !vus.has(p.n + "@" + p.s)).map((p) => ({ ...p, nm: 1 })));
+  feed.noms = { ...prevu.noms, ...feed.noms };
+  feed.arrets = new Map(feed.arrets || []);
+  for (const [n, l] of prevu.arrets) feed.arrets.set(n, reunir(feed.arrets.get(n), l));
+}
+// Plus rien aujourd'hui : le premier train des jours suivants. Rend null pendant la recherche, false s'il n'y en a pas.
+const lendemains = new Map();
+function premierTrainSuivant(de, vers) {
+  const cle = [enJour(new Date()), de, vers].join(), vu = lendemains.get(cle);
+  if (vu && (vu.fini || Date.now() - vu.le < 60000)) return vu.fini ? vu.r : null;
+  lendemains.set(cle, { le: Date.now() });
+  (async () => {
+    for (let i = 1; i <= 3; i++) {
+      const d = new Date(); d.setDate(d.getDate() + i); d.setHours(4, 0, 0, 0);
+      const feed = await lirePrevu(enJour(d), de, vers, d, true).catch((e) => { if (e.message !== PAS_PUBLIE) throw e; });
+      const v = feed && conseillerTrajet(feed, d, null, de, vers);
+      if (v && v.conseil) return { sol: v.conseil, jours: i, date: d };
+    }
+    return false;
+  })().then((r) => { lendemains.set(cle, { fini: true, r }); afficher(); }, () => {});
+  return null;
 }
 
 // Un train disparaît du relevé 30 min après son départ, alors que tu es encore dedans :
@@ -450,11 +636,13 @@ function completer(feed) {
 function directs(feed, de, vers) {
   const [A, M, J] = feed.jour.split("-").map(Number);
   const date = (s) => new Date(A, M - 1, J, 0, 0, s);
-  const arrivees = new Map(feed.passages.filter((p) => p.s === GARES[vers].uic && p.a != null).map((p) => [p.n, p]));
+  const arrivees = new Map(feed.passages.filter((p) => p.s === TOUTES[vers].uic && p.a != null).map((p) => [p.n, p]));
   return feed.passages
-    .filter((p) => p.s === GARES[de].uic && p.d != null && arrivees.has(p.n) && arrivees.get(p.n).a > p.d)
+    .filter((p) => p.s === TOUTES[de].uic && p.d != null && arrivees.has(p.n) && arrivees.get(p.n).a > p.d)
     .map((p) => {
-      const q = arrivees.get(p.n), rd = p.rd || 0, ra = q.ra || 0;
+      const q = arrivees.get(p.n);
+      // Une des deux gares n'est connue que par l'horaire prévu : elle prend le retard de l'autre
+      const rd = p.nm && !q.nm ? q.ra || 0 : p.rd || 0, ra = q.nm && !p.nm ? p.rd || 0 : q.ra || 0;
       return {
         de, vers, n: p.n, numero: p.n.split("/")[0],
         direction: (feed.noms && feed.noms[p.de]) || vers,
@@ -465,7 +653,7 @@ function directs(feed, de, vers) {
         voie: p.v || null,
         annule: !!(p.an || p.x || q.an || q.x),
         passe: !!p.p,
-        sansInfo: !!p.nm,
+        sansInfo: !!p.nm && (!!q.nm || !feed.arrets),
       };
     })
     .sort((a, b) => a.depart - b.depart);
@@ -672,6 +860,92 @@ function conseiller(feed, now, pos, force) {
   return apresMidi ? soir() : matin();
 }
 
+// ============================ AUTRE TRAJET ==============================
+// Même forme de « vue » que « conseiller », pour deux gares quelconques, avec un changement au plus.
+function conseillerTrajet(feed, now, pos, de, vers) {
+  const corr = reglages.correspondanceMin, relais = RELAIS.filter((g) => g !== de && g !== vers);
+  const parti = (t) => t.passe || t.depart < plusMin(now, -1);
+  const dist = (g) => pos ? distanceKm(pos, TOUTES[g]) : Infinity;
+  const zone = [de, vers, ...relais].filter((g) => dist(g) <= (TOUTES[g].rayon || 1.5)).sort((a, b) => dist(a) - dist(b))[0] || null;
+  const vue = (o) => ({ zone, planB: [], panne: null, conseil: null, info: null, liste: true, ...o });
+
+  // Trajets possibles depuis une gare : on écarte ceux qui partent plus tôt sans arriver avant
+  const options = (a, quand) => {
+    const bons = (x, y) => directs(feed, x, y).filter((t) => !t.annule && !parti(t));
+    const l = bons(a, vers).filter((t) => t.depart >= quand).map((t) => ({ etapes: [{ train: t }], fin: t.arrivee, marge: Infinity }));
+    for (const g of relais) {
+      if (g === a) continue;
+      const suite = bons(g, vers);
+      for (const t of bons(a, g)) {
+        if (t.depart < quand) continue;
+        const u = suite.find((x) => x.numero !== t.numero && x.depart >= plusMin(t.arrivee, corr));
+        if (u && !l.some((x) => x.etapes.length === 1 && x.etapes[0].train.numero === t.numero)) l.push({ etapes: [{ train: t }, { train: u }], fin: u.arrivee, marge: minEntre(t.arrivee, u.depart) });
+      }
+    }
+    l.sort((x, y) => x.fin - y.fin || y.etapes[0].train.depart - x.etapes[0].train.depart || y.marge - x.marge);
+    let mieux = -Infinity;
+    return l.filter((x) => { const d = +x.etapes[0].train.depart; if (d <= mieux) return false; mieux = d; return true; });
+  };
+
+  const t = pos && trainPris(feed, now, pos, de, vers);
+  if (t && t.vers === vers) return vue({ abord: t });
+  if (t) {
+    // Même train, plusieurs gares de changement possibles : la meilleure suite l'emporte
+    const suites = relais.map((g) => directs(feed, t.de, g).find((x) => x.n === t.n && !x.annule && x.arrivee > now)).filter(Boolean)
+      .map((x) => ({ x, l: options(x.vers, plusMin(x.arrivee, corr)) })).filter((y) => y.l.length)
+      .sort((a, b) => a.l[0].fin - b.l[0].fin || minEntre(b.x.arrivee, b.l[0].etapes[0].train.depart) - minEntre(a.x.arrivee, a.l[0].etapes[0].train.depart));
+    if (suites.length) return vue({ dansTrain: suites[0].x, conseil: suites[0].l[0], planB: suites[0].l.slice(1, 5) });
+  }
+  const depuis = relais.includes(zone) && dist(de) > 3 && dist(vers) > 3 ? zone : de;
+  const l = options(depuis, now);
+  if (!l.length) return vue({ raison: "Plus de train direct", rien: [depuis, vers] });
+  const premier = l[0].etapes[0].train;
+  const supprime = directs(feed, depuis, vers).filter((x) => x.annule && x.departPrevu >= plusMin(now, -5) && x.departPrevu < premier.depart).pop() || null;
+  return vue({ conseil: l[0], supprime, planB: l.slice(1, 5) });
+}
+
+// Le train où tu roules, d'après ta position : sur la ligne, là où il devrait être. On s'en souvient jusqu'à l'arrivée.
+function trainPris(feed, now, pos, de, vers) {
+  const memo = store.get("dans", null), relais = RELAIS.filter((g) => g !== de && g !== vers);
+  const paires = [[de, vers], ...relais.flatMap((g) => [[g, vers], [de, g]])];
+  let mieux = null;
+  for (const [a, b] of paires) for (const t of directs(feed, a, b)) {
+    if (t.annule || now < t.depart || now > plusMin(t.arrivee, 2)) continue;
+    const l = arretsDuTrain(feed, t);
+    if (!l) continue;
+    const connu = memo && memo.n === t.n && memo.jour === feed.jour && now - memo.le < 20 * 60000;
+    if (!connu && [a, b, ...RELAIS].some((g) => distanceKm(pos, TOUTES[g]) < 1.5)) continue; // en gare : tu attends peut-être un autre train
+    const { x } = avancement(l, now, null), i = Math.min(l.length - 2, Math.floor(x)), u = x - i;
+    const ici = { lat: l[i].lat + u * (l[i + 1].lat - l[i].lat), lon: l[i].lon + u * (l[i + 1].lon - l[i].lon) };
+    const ecart = distanceKm(pos, ici), ligne = avancement(l, now, pos).ecart ?? 9;
+    if (ligne > (connu ? 2 : 1) || ecart > (connu ? 15 : 7)) continue;
+    const note = ecart - (connu ? 20 : 0);
+    if (!mieux || note < mieux.note) mieux = { t, note };
+  }
+  if (!mieux) return null;
+  store.set("dans", { n: mieux.t.n, jour: feed.jour, le: +now });
+  return mieux.t;
+}
+
+// Aller ou retour ? Le train où tu es, sinon la gare la plus proche, sinon le dernier sens vu, sinon l'heure.
+function sensTrajet(feed, now, pos) {
+  if (mode !== "auto") return mode;
+  const retenir = (sens) => { store.set("sens", { sens, le: +now, de: trajet.de, vers: trajet.vers }); return sens; };
+  if (pos) {
+    const pris = ["matin", "soir"].filter((s) => trainPris(feed, now, pos, ...bouts(s)));
+    if (pris.length === 1) return retenir(pris[0]);
+    const a = distanceKm(pos, TOUTES[trajet.de]), b = distanceKm(pos, TOUTES[trajet.vers]);
+    if (!pris.length && Math.min(a, b) < 3) return retenir(a <= b ? "matin" : "soir");
+  }
+  const m = store.get("sens", null);
+  if (m && now - m.le < 4 * 3600000 && m.de === trajet.de && m.vers === trajet.vers) return m.sens;
+  if (pos) { // loin des deux gares, mais nettement plus près de l'une
+    const a = distanceKm(pos, TOUTES[trajet.de]), b = distanceKm(pos, TOUTES[trajet.vers]);
+    if (Math.min(a, b) * 3 < Math.max(a, b)) return a < b ? "matin" : "soir";
+  }
+  return now.getHours() < 13 ? "matin" : "soir";
+}
+
 function position() {
   return new Promise((ok) => {
     if (!navigator.geolocation) return ok(null);
@@ -685,6 +959,11 @@ function position() {
 // ================================ RENDU =================================
 const COURT = { [GUJAN]: "Gujan", [TALENCE]: "Talence", [BORDEAUX]: "Bordeaux", [PESSAC]: "Pessac", [BLANQUEFORT]: "Blanquefort" };
 const LIEU = { [GUJAN]: "bassin", [TALENCE]: "ville", [PESSAC]: "ville", [BORDEAUX]: "bordeaux", [BLANQUEFORT]: "vignes" };
+for (const [nom, g] of Object.entries(TOUTES)) {
+  COURT[nom] ??= nom.split(" - ")[0].replace(/^Sainte-/, "Ste-").replace(/^Saint-/, "St-").replace(/-(Médoc|de-Buch|sur-Mer|en-Périgord|la-Canéda|la-Bataille|la-Grande|de-Cadouin|Mérignac)$/, "").replace(/ Sainte-Germaine$/, "");
+  LIEU[nom] ??= g.lon < -0.9 && g.lat > 44.6 && g.lat < 44.7 ? "bassin" : g.lat < 44.45 || (g.lon < -0.65 && g.lat < 44.8) ? "foret" : distanceKm(g, GARES[BORDEAUX]) < 9 ? "ville" : "vignes";
+}
+const nomCourt = (x) => { const g = Object.keys(TOUTES).find((k) => distanceKm(x, TOUTES[k]) < 0.8); return g ? COURT[g] : x.nom; };
 const num = (d) => `<span class="num">${typeof d === "number" ? d : hhmm(d)}</span>`;
 const passage = (g) => g === TALENCE || g === PESSAC; // le train ne fait qu'y passer
 
@@ -712,6 +991,20 @@ function composer(v, now, o = {}) {
       titre: `Prochain train, ${quand}`, mot: hhmm(a.h), etiquette: "Horaire habituel", direction: `Direction ${COURT[a.vers]}`,
       arrets: [arret(hhmm(a.h), a.de), arret(hhmm(a.h2), a.vers)],
       consigne: [`Infos en direct ${a.demain ? `${quand} matin` : matin ? "ce matin" : "cet après-midi"}`, `À partir de ${num(dispo)}`] };
+  }
+
+  if (v.rien) {
+    const p = premierTrainSuivant(...v.rien);
+    if (p && !o.jour) {
+      const l = p.sol.etapes, t = l[0].train;
+      return { ...e, ambiance: "soir", etat: "neutre", vehicule: null, lieu: LIEU[t.de], gare: v.zone || o.sansZone,
+        titre: `Prochain train, ${p.jours === 1 ? "demain" : p.date.toLocaleDateString("fr-FR", { weekday: "long" })}`, mot: hhmm(t.depart), etiquette: "Horaire prévu", direction: `Direction ${t.direction}`,
+        arrets: [arret(hhmm(t.depart), t.de), ...l.map((x) => arret(hhmm(x.train.arrivee), x.train.vers))],
+        consigne: [`Plus de train aujourd'hui`, l[1] ? `Change à ${COURT[l[1].train.de]}, départ à ${num(l[1].train.depart)}` : `${num(minEntre(t.depart, t.arrivee))} min de trajet, sans changement`] };
+    }
+    return { ...e, etat: "neutre", vehicule: null, lieu: LIEU[v.rien[0]], gare: o.jour ? nomJour(o.jour) : v.zone || o.sansZone,
+      titre: `${COURT[v.rien[0]]}, vers ${COURT[v.rien[1]]}`, mot: p === null && !o.jour ? "Un instant" : "Aucun train", etiquette: "Horaire prévu",
+      consigne: p === null && !o.jour ? ["Je cherche le prochain train"] : ["Rien avec un seul changement", "Essaie un autre jour ou une autre heure"] };
   }
 
   const retardArrivee = (t) => Math.max(0, minEntre(t.arriveePrevue, t.arrivee));
@@ -851,12 +1144,12 @@ function composer(v, now, o = {}) {
     const x = autres[0], a = x.etapes[0].train, b = x.etapes[1];
     const grand = estReste(x) ? "Bordeaux, puis tram" : x.habituel ? "Ton trajet habituel"
       : `${num(a.depart)} ${b ? `par ${COURT[a.vers]}` : "direct"}`;
-    const petit = !x.fin ? (v.panne ? "Autre solution" : "Plan B, si ça coince")
+    const petit = v.liste ? `Train suivant, arrivée à ${num(x.fin)}` : !x.fin ? (v.panne ? "Autre solution" : "Plan B, si ça coince")
       : x.serre ? `Plus rapide mais serré, ${num(x.fin)}`
       : `${e0.tram ? "Ou en train" : v.panne ? "Autre trajet" : "Plan B"}, arrivée à ${num(x.fin)}`;
     e.bouton = { petit, grand };
     e.feuille = {
-      titre: v.panne || e0.tram ? "Autre solution" : "Plan B, si ça coince",
+      titre: v.liste ? "Trains suivants" : v.panne || e0.tram ? "Autre solution" : "Plan B, si ça coince",
       options: autres.map((y, i) => ({
         titre: estReste(y) ? "Reste dans ton train" : y.habituel ? "Garde ton trajet habituel"
           : y.etapes[1] && y.etapes[1].tram && i ? "Ou prends le suivant"
@@ -956,11 +1249,11 @@ function peindre(e) {
 }
 
 function afficherSegment() {
-  document.querySelectorAll(".onglet").forEach((b) => {
+  document.querySelectorAll(".onglet[data-mode]").forEach((b) => {
     const actif = b.dataset.mode === (jourVu ? sensVu() : mode);
     b.setAttribute("aria-pressed", String(actif));
     b.classList.toggle("actif", actif);
-    if (b.dataset.mode === "auto") b.textContent = jourVu ? "Aujourd'hui" : "Auto";
+    b.textContent = b.dataset.mode === "auto" ? jourVu ? "Aujourd'hui" : "Auto" : b.dataset.mode === "matin" ? autre() ? "Aller" : "Matin" : autre() ? "Retour" : "Soir";
   });
 }
 
@@ -976,26 +1269,27 @@ function ajuster() {
 
 // ================================= MAIN =================================
 let etat = null, releve = null, enRoute = false;
-const cleVue = () => jourVu ? jourVu + sensVu() + reglages.heures.join() : "";
+const cleTrajet = () => autre() ? [trajet.de, trajet.vers, trajet.heure, trajet.heure2].join() : "";
+const cleVue = () => cleTrajet() + (jourVu ? jourVu + sensVu() + reglages.heures.join() : "");
 // Recalcule l'écran avec les dernières infos reçues : le compte à rebours reste juste entre deux relevés.
 function afficher() {
   if (!etat || etat.cle !== cleVue()) return;
   const { feed, pos } = etat;
   const now = maintenant();
   if (jourVu) {
-    const v = conseiller(feed, now, null, sensVu());
+    const v = autre() ? conseillerTrajet(feed, now, null, ...bouts(sensVu())) : conseiller(feed, now, null, sensVu());
     ajouterTram(v, now);
     return peindre(composer(v, now, { jour: jourVu }));
   }
   const perime = !DEMO && feed.perime_apres && new Date() > new Date(feed.perime_apres) ? new Date(feed.collecte_le) : null;
   releve = DEMO ? now : new Date(feed.verifie_le || feed.collecte_le);
   $("#maj").textContent = hhmm(releve);
-  const v = conseiller(feed, now, pos, mode);
+  const v = autre() ? conseillerTrajet(feed, now, pos, ...bouts(sensTrajet(feed, now, pos))) : conseiller(feed, now, pos, mode);
   ajouterTram(v, now);
   const e = composer(v, now, { perime, feed, pos, sansZone: DEMO ? "Exemple" : pos ? "Entre deux gares" : "Position inconnue" });
   peindre(e);
   enRoute = !!(e.ligne || v.enTram);
-  if (e.ligne) suivreLigne(e.ligne);
+  if (e.ligne && !autre()) suivreLigne(e.ligne);
 }
 
 let enCours = false, aRefaire = false;
@@ -1030,15 +1324,39 @@ function voirJour(jour) {
   window.scrollTo(0, 0);
   actualiser();
 }
+// Choix du trajet dans les Réglages : rien n'est gardé avant « Enregistrer » ou « Voir »
+let choix = "habituel";
+const noms = Object.keys(TOUTES).sort((a, b) => a.localeCompare(b, "fr"));
+for (const id of ["de", "vers"]) $("#" + id).innerHTML = noms.map((n) => `<option>${esc(n)}</option>`).join("");
+function montrerChoix(c) {
+  choix = c;
+  document.querySelectorAll("[data-trajet]").forEach((b) => { const a = b.dataset.trajet === c; b.classList.toggle("actif", a); b.setAttribute("aria-pressed", String(a)); });
+  document.querySelectorAll("[data-si]").forEach((x) => { x.hidden = x.dataset.si !== c; });
+  verifierGares();
+}
+function verifierGares() { $("#vers").setCustomValidity(choix === "autre" && $("#de").value === $("#vers").value ? "Choisis deux gares différentes" : ""); }
+document.querySelectorAll("[data-trajet]").forEach((b) => (b.onclick = () => montrerChoix(b.dataset.trajet)));
+$("#de").onchange = $("#vers").onchange = verifierGares;
+function garderTrajet() {
+  const avant = cleTrajet();
+  trajet = choix === "autre" ? { actif: true, de: $("#de").value, vers: $("#vers").value, heure: $("#heure").value || TRAJET.heure, heure2: $("#heure2").value || TRAJET.heure2 } : { ...trajet, actif: false };
+  store.set("trajet", trajet);
+  if (cleTrajet() === avant) return;
+  dernier = null; etat = null; mode = "auto"; // les infos reçues étaient celles de l'autre trajet
+  lignesSuivies.clear();
+  afficherSegment();
+}
 let dateChoisie = false;
 $("#jour").addEventListener("change", () => { dateChoisie = true; });
-$("#voirJour").onclick = () => { const j = $("#jour").value; $("#settings").close(""); voirJour(j); };
+$("#voirJour").onclick = () => { if (!$("#vers").reportValidity()) return; garderTrajet(); const j = $("#jour").value; $("#settings").close(""); voirJour(j); };
 
 function ouvrirReglages() {
   const dans = (n) => { const d = new Date(); d.setDate(d.getDate() + n); return enJour(d); };
   $("#jour").min = dans(0); $("#jour").max = dans(90);
   $("#jour").value = jourVu || dans(1);
   dateChoisie = false;
+  $("#de").value = trajet.de; $("#vers").value = trajet.vers; $("#heure").value = trajet.heure; $("#heure2").value = trajet.heure2;
+  montrerChoix(trajet.actif ? "autre" : "habituel");
   ["h1", "h2", "h3", "h4"].forEach((id, i) => ($("#" + id).value = reglages.heures[i] || ""));
   $("#seuil").value = reglages.seuilRetardMin;
   $("#corresp").value = reglages.correspondanceMin;
@@ -1053,6 +1371,7 @@ $("#settings").addEventListener("close", () => {
   reglages.seuilRetardMin = +$("#seuil").value || DEFAUTS.seuilRetardMin;
   reglages.correspondanceMin = +$("#corresp").value || DEFAUTS.correspondanceMin;
   store.set("reglages", reglages);
+  garderTrajet();
   if (dateChoisie) voirJour($("#jour").value); else actualiser();
 });
 $("#openSettings").onclick = ouvrirReglages;
@@ -1061,7 +1380,7 @@ $("#refresh").onclick = actualiser;
 $("#planb").onclick = () => dernierEcran.bouton.action ? dernierEcran.bouton.action() : (window.scrollTo(0, 0), $("#feuille").showModal());
 $("#fermer").onclick = () => $("#feuille").close();
 $("#feuille").addEventListener("click", (ev) => { if (ev.target === $("#feuille")) $("#feuille").close(); });
-document.querySelectorAll(".onglet").forEach((b) => (b.onclick = () => { mode = b.dataset.mode; if (mode === "auto") jourVu = null; afficherSegment(); afficher(); actualiser(); }));
+document.querySelectorAll(".onglet[data-mode]").forEach((b) => (b.onclick = () => { mode = b.dataset.mode; if (mode === "auto") jourVu = null; afficherSegment(); afficher(); actualiser(); }));
 document.addEventListener("visibilitychange", () => { if (!document.hidden) actualiser(); });
 window.addEventListener("resize", ajuster);
 window.addEventListener("scroll", fondDuHaut, { passive: true });
