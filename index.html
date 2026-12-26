@@ -12,121 +12,148 @@
 <link rel="icon" href="icon-180.png">
 <link rel="manifest" href="manifest.json">
 <title>Mon Train</title>
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Next:wght@500..800&family=Outfit:wght@600..800&display=swap">
 <style>
-* { -webkit-font-smoothing: antialiased }
 .matin { --ciel1: #FFDDB5; --ciel2: #FFC890; --ciel3: #FFAF78; --ciel4: #FFAF78; --soleil: #F4583A; --reflet: #F4583A; --loin: #3E7F86; --eau: #8CC7CB; --ecume: #C7E6E2; --toit: #17343A; --mur1: #C9482F; --mur1b: #A93A24; --porte1: #FFDDB5; --mur2: #F3EAD8; --mur2b: #D9CDB4; --porte2: #2F7F86; --mur3: #2F7F86; --mur3b: #256A70; --porte3: #FFC890; --barque: #17464C; --herbe: #1F6A62; --tronc: #5B2E22; --pin1: #12494A; --pin2: #1B5A55; --ombre: #2C6468; --lumiere: #FFDDB5; --vigne: #1F6A62; --rang: #5BA48C; --corps: #FFF4E2; --bande: #F4583A; --vitre: #17343A; --roue: #0B2A2F; --rail: #FFDDB5; --sol: #0F3A40; --encre: #122B30; --clair: #FFF6E9; --ligne: #FFC890 }
 .soir { --ciel1: #2A2160; --ciel2: #54307A; --ciel3: #97407F; --ciel4: #E2646F; --soleil: #FFB65C; --reflet: #FFB65C; --loin: #3A2468; --eau: #5A3F8C; --ecume: #8A6BB8; --toit: #1B1238; --mur1: #8E3A5C; --mur1b: #752E4B; --porte1: #FFC26B; --mur2: #C9A9C8; --mur2b: #AD8CB0; --porte2: #4A2C6E; --mur3: #4F4390; --mur3b: #41377A; --porte3: #FFC26B; --barque: #1B1238; --herbe: #33205A; --tronc: #1B1238; --pin1: #231645; --pin2: #2C1C52; --ombre: #1B1238; --lumiere: #FFC26B; --vigne: #33205A; --rang: #6A3A7C; --corps: #F6E9F2; --bande: #E2646F; --vitre: #FFD58A; --roue: #0D081F; --rail: #E2646F; --sol: #17102F; --encre: #FFF6EE; --clair: #FFF6EE; --ligne: #FFC26B }
 .pluie { --ciel1: #D3DCE0; --ciel2: #BCC9CF; --ciel3: #A5B5BD; --ciel4: #A5B5BD; --soleil: none; --reflet: none; --loin: #5F757D; --eau: #8A9FA8; --ecume: #B4C3CA; --toit: #26353C; --mur1: #8D5A50; --mur1b: #774A41; --porte1: #D3DCE0; --mur2: #DDE1DF; --mur2b: #C3CAC9; --porte2: #5A7580; --mur3: #5A7580; --mur3b: #4B646E; --porte3: #D3DCE0; --barque: none; --herbe: #46605F; --tronc: #3E3431; --pin1: #2F4549; --pin2: #3A5355; --ombre: #3B4C54; --lumiere: #F0D9A6; --vigne: #46605F; --rang: #7A928F; --corps: #F1F5F6; --bande: #7F939C; --vitre: #26353C; --roue: #16232A; --rail: #D3DCE0; --sol: #22323A; --encre: #16242A; --clair: #F6F9FA; --ligne: #D3DCE0 }
-.etat-heure { --etat: #07784A; --etat-texte: #FFFFFF; --bouton: #46DB9A; --bouton-texte: #06281B }
-.soir.etat-heure { --etat: #4FE3A0; --etat-texte: #06281B; --bouton: #46DB9A; --bouton-texte: #06281B }
-.etat-retard { --etat: #D2451A; --etat-texte: #FFFFFF; --bouton: #FF8E70; --bouton-texte: #2E0B04 }
-.soir.etat-retard { --etat: #FF8E70; --etat-texte: #2E0B04; --bouton: #FF8E70; --bouton-texte: #2E0B04 }
-.etat-supprime { --etat: #BD1019; --etat-texte: #FFFFFF; --bouton: #CC2228; --bouton-texte: #FFFFFF }
-.etat-neutre { --etat: var(--encre); --etat-texte: var(--ciel1); --bouton: var(--ligne); --bouton-texte: var(--sol) }
-.soir.etat-neutre { --etat: var(--encre); --etat-texte: var(--ciel1); --bouton: var(--ligne); --bouton-texte: var(--sol) }
-.ecran { position:relative; width:440px; height:var(--h,956px); zoom:var(--z,1); margin:0 auto; box-sizing:border-box; overflow:hidden; background:var(--sol); color:var(--encre); font-family:'Atkinson Hyperlegible Next',system-ui,sans-serif }
-.paysage { position:absolute; left:0; top:0 }
-.contenu { position:relative; height:100%; box-sizing:border-box; display:flex; flex-direction:column; justify-content:space-between; padding:max(60px, env(safe-area-inset-top)) 24px max(30px, env(safe-area-inset-bottom)) }
-.entete { display:flex; align-items:center; gap:10px; margin-right:-10px }
-.gare { display:flex; align-items:center; gap:8px; font-size:22px; font-weight:700 }
-.icone { flex:none; margin-left:auto; width:48px; height:48px; border:0; background:transparent; color:inherit; display:grid; place-items:center }
-.titre { margin:0; font-size:25px; font-weight:700; line-height:1.2 }
-.bloc { display:block }
-.compte { display:flex; align-items:baseline; gap:14px; margin:12px 0 0 -10px; color:var(--etat); font-family:Outfit,system-ui,sans-serif; font-variant-numeric:tabular-nums }
-.minutes { font-size:238px; font-weight:700; line-height:.76; letter-spacing:-.045em }
-.min { font-size:58px; font-weight:700; line-height:1; letter-spacing:-.02em }
-.mot { display:flex; align-items:flex-end; height:181px; margin:12px 0 0 -6px; color:var(--etat); font-family:Outfit,system-ui,sans-serif; font-variant-numeric:tabular-nums; font-size:130px; font-weight:700; line-height:1; letter-spacing:-.03em; white-space:nowrap }
-.mot-long { font-size:82px; letter-spacing:-.02em; word-spacing:.06em }
-.depart { display:flex; align-items:center; gap:10px; margin-top:14px; min-height:36px; white-space:nowrap }
-.habituelle { font-size:23px; font-weight:600; font-family:Outfit,system-ui,sans-serif; font-variant-numeric:tabular-nums }
-.heure { font-size:36px; font-weight:700; line-height:1; font-family:Outfit,system-ui,sans-serif; font-variant-numeric:tabular-nums }
-.etiquette { background:var(--etat); color:var(--etat-texte); border-radius:99px; padding:4px 13px; font-size:21px; font-weight:700 }
-.voie { font-size:23px; font-weight:800 }
-.direction { margin:6px 0 0; font-size:21px; font-weight:600; line-height:1.25 }
-.bas { color:var(--clair); display:flex; flex-direction:column; gap:14px; min-height:302px }
-.infos { margin-bottom:auto }
-.trait { display:flex; align-items:center; color:var(--ligne); margin-bottom:6px }
-.segment { flex:1; height:5px; background:currentColor; border-radius:3px }
-.point { width:18px; height:18px; border-radius:50%; box-sizing:border-box; border:5px solid currentColor }
-.fait { background:currentColor }
-.arrets { list-style:none; display:flex; margin:0; padding:0 }
-.arret { flex:1; min-width:0 }
-.arret-nom { overflow:hidden; text-overflow:ellipsis; white-space:nowrap }
-.g { text-align:left }
-.m { text-align:center }
-.d { text-align:right }
-.arret-heure { font-size:29px; font-weight:700; line-height:1.15; font-family:Outfit,system-ui,sans-serif; font-variant-numeric:tabular-nums }
-.arret-nom { font-size:20px; font-weight:600; line-height:1.2 }
-.suivi { position:relative; height:24px; margin:0 17px 0; color:var(--ligne) }
-.suivi i { position:absolute; top:10px; height:5px; border-radius:3px; background:currentColor }
-.suivi .reste { left:0; right:0; opacity:.4 }
-.suivi b { position:absolute; top:6px; width:13px; height:13px; margin-left:-6.5px; box-sizing:border-box; border-radius:50%; border:3px solid currentColor; background:var(--sol) }
-.suivi b.passe { background:currentColor }
-.suivi b.bout { top:3px; width:19px; height:19px; margin-left:-9.5px; border-width:5px }
-.suivi svg { position:absolute; top:0; margin-left:-19px; transition:left 1s linear }
-.large { flex:1.5 }
-.direct { flex:none; display:flex; align-items:center; gap:6px; margin-left:4px; font-size:20px; font-weight:700 }
-.direct::before { content:""; width:11px; height:11px; border-radius:50%; background:currentColor; animation:pouls 2s ease-in-out infinite }
-@keyframes pouls{50%{opacity:.25}}
-.source { display:block; margin-top:2px; font-size:20px; font-weight:500 }
-.consigne { margin:10px 0 0; font-size:21px; font-weight:600; line-height:1.25 }
-.num { font-family:Outfit,system-ui,sans-serif; font-variant-numeric:tabular-nums }
-.planb { display:flex; align-items:center; gap:12px; text-align:left; border:0; border-radius:18px; padding:10px 14px 11px 16px; font:inherit; background:var(--bouton); color:var(--bouton-texte) }
-.planb-texte { flex:1; display:block }
-.planb-petit { display:block; font-size:20px; font-weight:600; line-height:1.2 }
-.planb-grand { display:block; font-size:23px; font-weight:800; line-height:1.2 }
-.menu { display:flex; gap:4px; background:rgba(255,255,255,.14); border-radius:18px; padding:4px }
-.onglet { flex:1; height:48px; border:0; border-radius:14px; font:inherit; font-size:21px; font-weight:600; background:transparent; color:var(--clair) }
-.actif { font-weight:800; background:var(--clair); color:var(--sol) }
-.feuille { box-sizing:border-box; background:var(--sol); color:var(--clair); border-radius:32px 32px 0 0; padding:26px 24px 34px; display:flex; flex-direction:column; gap:16px }
-.feuille-corps { display:flex; flex-direction:column; gap:16px }
-.feuille-titre { margin:0; font-size:32px; font-weight:800; line-height:1.1 }
-.option { background:rgba(255,255,255,.1); border-radius:20px; padding:16px 18px 18px }
-.option-titre { margin:0 0 10px; font-size:24px; font-weight:800; line-height:1.2 }
-.etapes { list-style:none; margin:0; padding:0; display:flex; flex-direction:column; gap:9px }
-.etape { display:flex; gap:14px; align-items:baseline; font-size:21px; font-weight:600; line-height:1.2 }
-.etape-heure { flex:0 0 74px; font-size:26px; font-weight:700; color:var(--ligne); font-family:Outfit,system-ui,sans-serif; font-variant-numeric:tabular-nums }
-.petit { margin:0; font-size:20px; font-weight:500; line-height:1.35 }
-.action { flex:1; min-height:58px; border:0; border-radius:18px; font:inherit; font-size:22px; font-weight:800; background:var(--clair); color:var(--sol) }
-.action2 { background:rgba(255,255,255,.14); color:var(--clair) }
-.actions { display:flex; gap:10px }
-.ecran { margin-top: calc(var(--haut, 0px) * -1) }
-.reglages { min-height:var(--h,956px); box-sizing:border-box; padding:calc(max(66px, env(safe-area-inset-top)) - var(--haut, 0px)) 24px max(34px, env(safe-area-inset-bottom)); gap:14px; display:flex; flex-direction:column; justify-content:space-between; color:var(--clair) }
-.groupe { display:flex; flex-direction:column; gap:8px }
-.sous-titre { margin:0; font-size:21px; font-weight:700; color:var(--ligne) }
-.ligne-reglage { display:flex; align-items:center; justify-content:space-between; gap:12px; background:rgba(255,255,255,.1); border-radius:16px; padding:6px 8px 6px 16px; font-size:21px; font-weight:600; line-height:1.15 }
-.champ { flex:none; width:104px; height:46px; box-sizing:border-box; border:0; border-radius:11px; background:var(--clair); color:var(--sol); text-align:center; font-size:25px; font-weight:700; font-family:Outfit,system-ui,sans-serif; font-variant-numeric:tabular-nums }
-.champ-large { width:132px; font-family:inherit; font-size:21px; font-weight:800 }
-.champ-date { flex:1; width:auto; min-width:0; font-size:21px }
-.champ-gare { flex:1; width:auto; min-width:0; font-family:inherit; font-size:21px; text-align:left; text-overflow:ellipsis }
-.champ-voir { width:84px; font-family:inherit; font-size:21px; font-weight:800; background:var(--ligne) }
 .pluie { --chateau-x: 62px; --chateau-y: 2px }
-a { color: inherit }
-input::-webkit-calendar-picker-indicator,input::-webkit-inner-spin-button{display:none;-webkit-appearance:none}
-@keyframes arrivee{from{transform:translateX(-400px)}to{transform:none}}
-.tr{animation:arrivee 1.6s cubic-bezier(.15,.7,.2,1) 1}
-@media (prefers-reduced-motion:reduce){.tr,.direct::before{animation:none}.suivi svg{transition:none}}
-html { background: #FFDDB5; -webkit-text-size-adjust: 100% }
-body { margin: 0; font-family: 'Atkinson Hyperlegible Next', system-ui, sans-serif }
-button { cursor: pointer; touch-action: manipulation }
-button:focus-visible, input:focus-visible, a:focus-visible { outline: 3px solid currentColor; outline-offset: 2px }
-h1:focus { outline: none }
+* { box-sizing: border-box; -webkit-font-smoothing: antialiased; -webkit-tap-highlight-color: transparent }
+html { background: #FFDDB5; -webkit-text-size-adjust: 100%; overscroll-behavior: none }
+body { margin: 0; --rond: ui-rounded, 'SF Pro Rounded', system-ui, sans-serif; font: 600 20px/1.25 system-ui, -apple-system, sans-serif; color: var(--encre) }
+.matin { --vague: #2F7F86; --page: #FFE7CB; --carte: #FFFAF3; --verre: rgba(255,255,255,.4); --bord: rgba(255,255,255,.65); --choisi: rgba(6,48,54,.17) }
+.soir { --vague: #5A3F8C; --page: #231A4E; --carte: #3A2D70; --verre: rgba(255,255,255,.13); --bord: rgba(255,255,255,.28); --choisi: rgba(38,12,96,.5) }
+.pluie { --vague: #5F757D; --page: #DCE4E7; --carte: #F8FAFB; --verre: rgba(255,255,255,.4); --bord: rgba(255,255,255,.65); --choisi: rgba(20,40,48,.17) }
+.etat-heure { --etat: #07784A; --etat-texte: #FFFFFF; --bouton: #46DB9A; --bouton-texte: #06281B }
+.etat-retard { --etat: #C23D14; --etat-texte: #FFFFFF; --bouton: #FF8E70; --bouton-texte: #2E0B04 }
+.etat-supprime { --etat: #BD1019; --etat-texte: #FFFFFF; --bouton: #CC2228; --bouton-texte: #FFFFFF }
+.soir.etat-heure, .soir .etat-heure { --etat: #4FE3A0; --etat-texte: #0B1F18 }
+.soir.etat-retard, .soir .etat-retard { --etat: #FF8E70; --etat-texte: #0B1F18 }
+.soir .etat-supprime { --etat: #FF8A85 }
+.etat-neutre, .soir.etat-neutre { --etat: var(--encre); --etat-texte: var(--ciel1); --bouton: var(--ligne); --bouton-texte: var(--sol) }
+h1, h2, h3, p, ol { margin: 0; padding: 0; list-style: none }
+button, select, input { font: inherit; color: inherit; border: 0; background: none; padding: 0; margin: 0; -webkit-appearance: none; appearance: none; touch-action: manipulation }
+button { cursor: pointer }
+a { color: inherit; text-decoration: none }
+:focus-visible { outline: 3px solid currentColor; outline-offset: 2px }
 [hidden] { display: none !important }
-.gare { min-width: 0 }
-.gare span, .bloc, .direction, .consigne span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap }
-.consigne span:not(.num) { display: block }
-.titre { min-height: 223px }
-.direction { min-height: 26px }
-.planb { width: 100% }
-dialog { zoom: var(--z,1); border: 0; padding: 0; background: none; color: inherit; width: 440px; max-width: none; max-height: none }
-dialog::backdrop { background: rgba(5,20,24,.62) }
-#feuille { margin: auto auto 0; max-height: 94%; overflow: auto; border-radius: 32px 32px 0 0 }
-#settings { margin: 0 auto; height: 100%; overflow: auto; background: var(--sol) }
-.champ { -webkit-appearance: none; appearance: none; padding: 0 }
-.champ-gare { padding: 0 38px 0 14px; background-image: linear-gradient(45deg, transparent 50%, var(--sol) 50%), linear-gradient(-45deg, transparent 50%, var(--sol) 50%); background-size: 9px 9px; background-position: right 22px center, right 13px center; background-repeat: no-repeat }
-.champ::-webkit-date-and-time-value { text-align: center; margin: 0 }
+.i { width: 26px; height: 26px; flex: none; fill: none; stroke: currentColor; stroke-width: 2.3; stroke-linecap: round; stroke-linejoin: round }
+.heure, .habituelle, .arret-heure, .consigne, .planb, .etape, .train, .mot { font-variant-numeric: tabular-nums }
+
+/* Le verre : fond translucide et flou, liseré clair */
+.verre { background: var(--verre); -webkit-backdrop-filter: blur(16px) saturate(170%); backdrop-filter: blur(16px) saturate(170%); border-radius: 99px; box-shadow: inset 0 0 0 1px var(--bord), inset 0 1px 1px var(--bord), 0 6px 22px rgba(0,0,0,.13) }
+
+/* ---------- Trajet ----------
+   --t va de 0 (plein écran) à 1 (onglet Safari, où ses barres prennent 110 points) : tout se resserre pour tenir sans défiler */
+.ecran { position: relative; width: 440px; height: max(var(--h,956px) - var(--haut,0px), 100lvh / var(--z,1) + var(--haut,0px) * 2); zoom: var(--z,1); margin: 0 auto; overflow: hidden; background: color-mix(in oklab, var(--vague) 88%, var(--sol)) }
+.scene { position: absolute; inset: calc(var(--haut,0px) * -1) 0 0; height: var(--h,956px) }
+.paysage { position: absolute; left: 0; top: calc(-78px * var(--t,0)) }
+.entete { position: absolute; left: 20px; right: 20px; top: calc(62px - 5px * var(--t,0)); display: flex; justify-content: space-between; gap: 12px }
+.pilule { position: relative; min-width: 0; height: 48px; padding: 0 16px 0 19px; display: flex; align-items: center; gap: 9px; font-size: 21px; font-weight: 700 }
+.pilule .i { width: 17px; height: 22px }
+.pilule select { position: absolute; inset: 0; width: 100%; opacity: 0; font-size: 20px }
+.rond { flex: none; width: 48px; height: 48px; display: grid; place-items: center }
+.verre:active { transform: scale(.96) }
+.rond:disabled .i { animation: tourne 1s linear infinite }
+@keyframes tourne { to { transform: rotate(360deg) } }
+.haut { position: absolute; left: 20px; right: 20px; top: calc(124px - 13px * var(--t,0)) }
+.une { display: block; white-space: nowrap; overflow: hidden }
+.titre { font-size: 25px; font-weight: 700; line-height: 30px }
+.compte, .mot { height: calc(168px - 44px * var(--t,0)); color: var(--etat); font-family: var(--rond); font-weight: 800; white-space: nowrap }
+.compte { display: flex; align-items: baseline; gap: 12px; margin-left: -6px }
+.minutes { font-size: calc(214px - 56px * var(--t,0)); line-height: calc(168px - 44px * var(--t,0)); letter-spacing: -.042em }
+.min { font-size: 54px }
+.mot { display: flex; align-items: center; font-size: calc(134px - 14px * var(--t,0)); letter-spacing: -2px }
+.mot-long { font-size: 76px }
+.depart { display: flex; align-items: center; gap: 10px; min-height: calc(43px - 5px * var(--t,0)); white-space: nowrap }
+.habituelle { font-size: 22px }
+.heure { font-size: 36px; font-weight: 700; line-height: 1 }
+.etiquette { background: var(--etat); color: var(--etat-texte); border-radius: 99px; padding: 4px 13px 5px; font-weight: 700 }
+.voie { font-size: 22px; font-weight: 700 }
+.direction { display: flex; align-items: center; gap: 8px; min-height: 26px; margin-top: calc(6px - 4px * var(--t,0)) }
+.direction .i { width: 30px }
+.ondes path { animation: pouls 1.8s ease-in-out infinite }
+.ondes .loin { animation-delay: .35s }
+@keyframes pouls { 50% { opacity: .25 } }
+.infos { position: absolute; left: 24px; right: 24px; top: calc(622px - 78px * var(--t,0)); color: var(--clair) }
+.trait { position: relative; height: 19px; margin: 0 9.5px 6px; color: var(--ligne) }
+.trait i { position: absolute; left: 0; right: 0; top: 7px; height: 5px; border-radius: 3px; background: currentColor }
+.trait b { position: absolute; top: 0; width: 19px; height: 19px; margin-left: -9.5px; border-radius: 50%; border: 5px solid; background: var(--sol) }
+.trait b.petit { top: 3px; width: 13px; height: 13px; margin-left: -6.5px; border-width: 3px }
+.trait b.fait { background: currentColor }
+.trait span { position: absolute; top: -7.5px; width: 34px; height: 34px; margin-left: -17px; border-radius: 50%; display: grid; place-items: center; background: var(--clair); color: var(--sol); transition: left 1s linear }
+.trait .i { width: 21px; height: 21px }
+.arrets { display: flex }
+.arret { flex: 1; min-width: 0; text-align: center }
+.arret:first-child { text-align: left }
+.arret:last-child { text-align: right }
+.large { flex: 1.45 }
+.arret-heure { font-size: 28px; font-weight: 700; line-height: 34px }
+.arrets-4 .arret-heure { font-size: 25px }
+.consigne { margin-top: 12px; line-height: 26px }
+.infos > .consigne:first-child { margin-top: 0 }
+.planb { position: absolute; left: 21px; right: 21px; bottom: calc(97px - 17px * var(--t,0)); height: 66px; padding: 0 20px 0 22px; display: flex; align-items: center; gap: 14px; text-align: left; line-height: 1.2; background: color-mix(in srgb, var(--bouton) 94%, transparent); color: var(--bouton-texte); --bord: rgba(255,255,255,.35) }
+.planb-texte { flex: 1; min-width: 0 }
+.planb-grand { font-size: 22px; font-weight: 700 }
+
+/* ---------- Menu flottant ---------- */
+.menu { position: fixed; z-index: 5; left: 50%; bottom: calc(21px - 13px * var(--t,0)); zoom: var(--z,1); width: 306px; height: 66px; margin-left: -153px; padding: 4px; display: flex }
+.menu::before { content: ""; position: absolute; top: 4px; bottom: 4px; left: 4px; width: calc((100% - 8px) / 3); border-radius: 99px; background: var(--choisi); transform: translateX(calc(var(--n,0) * 100%)); transition: transform .38s cubic-bezier(.3,1.35,.5,1) }
+.menu button { position: relative; flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px; font-size: 15px; font-weight: 700; line-height: 18px }
+.menu .i { width: 29px; height: 29px }
+
+/* ---------- Horaires et Réglages ---------- */
+.page { width: 440px; zoom: var(--z,1); margin: 0 auto; min-height: calc(var(--h,956px) - var(--haut,0px)); padding: calc(74px - var(--haut,0px)) 20px 122px; background: var(--page) }
+.grand-titre { font-size: 36px; font-weight: 800; line-height: 44px; margin-bottom: 14px }
+.segments { position: relative; display: flex; height: 48px; padding: 3px; border-radius: 99px; background: color-mix(in srgb, var(--encre) 13%, transparent) }
+.segments button { flex: 1; border-radius: 99px; font-weight: 700 }
+.segments [aria-pressed=true] { background: color-mix(in srgb, var(--carte) 82%, var(--encre) 0%); box-shadow: 0 2px 8px rgba(0,0,0,.14) }
+.soir .segments [aria-pressed=true] { background: rgba(255,255,255,.3) }
+.groupe { margin: 26px 0 10px 16px; font-size: 20px; font-weight: 700 }
+.carte { margin-top: 20px; border-radius: 26px; background: var(--carte); overflow: hidden }
+.groupe + .carte { margin-top: 0 }
+.rang { position: relative; min-height: 60px; margin: 0 18px; padding: 9px 0; display: flex; align-items: center; justify-content: space-between; gap: 12px; font-weight: 500 }
+.rang + .rang { border-top: 1px solid color-mix(in srgb, var(--encre) 17%, transparent) }
+.rang strong { display: block }
+.valeur { min-width: 0; display: flex; align-items: center; gap: 7px; font-weight: 600 }
+.valeur .i { width: 16px; height: 20px }
+.rang > select { position: absolute; inset: 0; width: 100%; opacity: 0 }
+.rang input { flex: none; min-width: 84px; height: 42px; padding: 0 14px; border-radius: 99px; background: color-mix(in srgb, var(--encre) 11%, transparent); text-align: center; font-weight: 600; font-variant-numeric: tabular-nums }
+input::-webkit-date-and-time-value { text-align: center; margin: 0 }
+input::-webkit-calendar-picker-indicator { display: none }
+.pas { flex: none; display: flex; border-radius: 99px; background: color-mix(in srgb, var(--encre) 11%, transparent) }
+.pas button { width: 54px; height: 44px; display: grid; place-items: center }
+.pas button + button { box-shadow: -1px 0 0 color-mix(in srgb, var(--encre) 20%, transparent) }
+.pas button:active { opacity: .5 }
+.pas .i { width: 22px }
+.train { display: block; padding: 12px 0 13px }
+.train div { display: flex; align-items: center; gap: 10px; font-size: 28px; font-weight: 700; line-height: 34px }
+.train .i { width: 24px; height: 24px; opacity: .8 }
+.train em { margin-left: auto; font: 700 20px/1 system-ui; color: var(--etat) }
+.train p, .note { opacity: .85 }
+.note { margin: 10px 16px 0; font-weight: 500 }
+
+/* ---------- Plan B ---------- */
+#feuille { zoom: var(--z,1); width: 424px; max-width: none; max-height: min(88%, 800px); margin: auto auto 8px; padding: 0; border: 0; border-radius: 38px; background: var(--page); color: var(--encre); overflow: auto; overscroll-behavior: contain }
+#feuille[open] { animation: monte .42s cubic-bezier(.2,.9,.25,1) }
+#feuille::backdrop { background: rgba(5,15,20,.36); animation: fondu .3s }
+#feuille.part { transform: translateY(110%); transition: transform .24s ease-in }
+@keyframes monte { from { transform: translateY(100%) } }
+@keyframes fondu { from { opacity: 0 } }
+.poignee { position: sticky; z-index: 1; top: 0; display: flex; align-items: center; gap: 12px; padding: 20px 16px 8px; background: var(--page); touch-action: none }
+.poignee::before { content: ""; position: absolute; top: 7px; left: calc(50% - 28px); width: 56px; height: 5px; border-radius: 3px; background: currentColor; opacity: .3 }
+.poignee h2 { flex: 1; font-size: 22px; font-weight: 700; text-align: center; padding-right: 60px }
+.poignee button { width: 48px; height: 48px; border-radius: 50%; display: grid; place-items: center; background: var(--carte) }
+#feuilleCorps { padding: 0 16px 26px }
+#feuilleCorps .groupe { margin-top: 14px }
+.etape { justify-content: flex-start; align-items: baseline; font-weight: 600 }
+.etape > b { flex: 0 0 74px; font-size: 23px; font-weight: 700 }
+.source { display: flex; align-items: center; gap: 8px; font-weight: 500; opacity: .85 }
+.source .i { width: 24px; height: 22px }
+
+@keyframes arrivee { from { transform: translateX(-400px) } }
+.tr { animation: arrivee 1.6s cubic-bezier(.15,.7,.2,1) }
+@media (prefers-reduced-motion: reduce) { *, *::before, ::backdrop { animation: none !important; transition: none !important } }
+#feuilleTitre:focus { outline: none }
 </style>
 </head>
 <body class="matin etat-neutre">
@@ -144,35 +171,40 @@ dialog::backdrop { background: rgba(5,20,24,.62) }
 <g id="vehicule-signal"><path d="M236 572V484" stroke="var(--roue)" stroke-width="6"></path><rect x="221" y="444" width="30" height="54" rx="15" fill="var(--roue)"></rect><circle cx="236" cy="459" r="9" fill="#FF4A33"></circle><circle cx="236" cy="482" r="8" fill="#3C4C54"></circle></g>
 <g id="pluie"><g stroke="#F2F6F7" stroke-width="2.5" stroke-linecap="round" opacity=".75"><path d="M0 446l-9 26"></path><path d="M67 487l-9 26"></path><path d="M134 528l-9 26"></path><path d="M201 569l-9 26"></path><path d="M268 480l-9 26"></path><path d="M335 521l-9 26"></path><path d="M402 562l-9 26"></path><path d="M469 473l-9 26"></path><path d="M66 514l-9 26"></path><path d="M133 555l-9 26"></path><path d="M200 466l-9 26"></path><path d="M267 507l-9 26"></path><path d="M334 548l-9 26"></path><path d="M401 459l-9 26"></path><path d="M468 500l-9 26"></path><path d="M65 541l-9 26"></path><path d="M132 452l-9 26"></path><path d="M199 493l-9 26"></path><path d="M266 534l-9 26"></path><path d="M333 575l-9 26"></path><path d="M400 486l-9 26"></path><path d="M467 527l-9 26"></path><path d="M64 568l-9 26"></path><path d="M131 479l-9 26"></path><path d="M198 520l-9 26"></path><path d="M265 561l-9 26"></path></g></g>
 <g id="sol"><rect y="568" width="440" height="400" fill="var(--sol)"></rect><path d="M0 576H440" stroke="var(--rail)" stroke-width="4"></path></g>
+<g id="vagues"><path d="M0 800C150 774 290 836 440 810V956H0Z" fill="color-mix(in oklab, var(--vague) 38%, var(--sol))"/><path d="M0 846C150 824 290 877 440 855V956H0Z" fill="color-mix(in oklab, var(--vague) 62%, var(--sol))"/><path d="M0 892C150 874 290 917 440 899V956H0Z" fill="color-mix(in oklab, var(--vague) 88%, var(--sol))"/></g><g id="i-train"><path d="M9 1.600h6" stroke-width="2"/><path d="M8.5 3.600h7a4 4 0 0 1 4 4v8a3.5 3.5 0 0 1-3.5 3.500H8a3.5 3.5 0 0 1-3.5-3.500v-8a4 4 0 0 1 4-4zM8.6 6.600a1.3 1.3 0 0 0-1.3 1.300v2.800a1.3 1.3 0 0 0 1.3 1.300h6.800a1.3 1.3 0 0 0 1.3-1.300V7.900a1.3 1.3 0 0 0-1.3-1.300zM8.7 14a1.3 1.3 0 1 0 0 2.6 1.3 1.3 0 0 0 0-2.600zM15.3 14a1.3 1.3 0 1 0 0 2.6 1.3 1.3 0 0 0 0-2.600z" fill="currentColor" fill-rule="evenodd" stroke="none"/><path d="M8 20l-1.8 2.600M16 20l1.8 2.6" stroke-width="2"/></g><g id="i-heure"><path d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zM11 6.500a1.1 1.1 0 0 1 2.2 0V12a1.1 1.1 0 0 1-1.1 1.100H8a1.1 1.1 0 0 1 0-2.200h3z" fill="currentColor" fill-rule="evenodd" stroke="none"/></g><g id="i-roue"><path d="M12 1.900V5" transform="rotate(0 12 12)" stroke-width="4.2" stroke-linecap="butt"/><path d="M12 1.900V5" transform="rotate(45 12 12)" stroke-width="4.2" stroke-linecap="butt"/><path d="M12 1.900V5" transform="rotate(90 12 12)" stroke-width="4.2" stroke-linecap="butt"/><path d="M12 1.900V5" transform="rotate(135 12 12)" stroke-width="4.2" stroke-linecap="butt"/><path d="M12 1.900V5" transform="rotate(180 12 12)" stroke-width="4.2" stroke-linecap="butt"/><path d="M12 1.900V5" transform="rotate(225 12 12)" stroke-width="4.2" stroke-linecap="butt"/><path d="M12 1.900V5" transform="rotate(270 12 12)" stroke-width="4.2" stroke-linecap="butt"/><path d="M12 1.900V5" transform="rotate(315 12 12)" stroke-width="4.2" stroke-linecap="butt"/><circle cx="12" cy="12" r="5.6" stroke-width="4"/></g><g id="i-direct"><circle cx="15" cy="12" r="2.2" fill="currentColor" stroke="none"/><path d="M10.5 7.500a6.4 6.4 0 0 0 0 9M19.5 7.500a6.4 6.4 0 0 1 0 9" stroke-width="2"/><path class="loin" d="M6.7 4a11.3 11.3 0 0 0 0 16M23.3 4a11.3 11.3 0 0 1 0 16" stroke-width="2"/></g><g id="i-plan"><path d="M12 21v-6.500c0-3-6-3.5-6-8.500M12 14.500c0-3 6-3.5 6-8.500M2.5 8.500L6 4.500l3.5 4M14.5 8.500l3.5-4 3.5 4"/></g><g id="i-refaire"><path d="M19.5 12a7.5 7.5 0 1 1-2.4-5.500L19.5 9M19.5 4v5h-5"/></g>
 </defs></svg>
-<div class="ecran" id="ecran">
-<svg class="paysage" id="paysage" viewBox="0 0 440 956" width="440" height="956" aria-hidden="true"><use href="#ciel-matin"/><g transform="translate(0 32)"><use href="#lieu-bassin"/><use href="#sol"/></g></svg>
-<div class="contenu">
-<div>
-<header class="entete"><div class="gare"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="flex:none"><path d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21z"></path><circle cx="12" cy="9.5" r="2.4"></circle></svg><span id="gare"></span></div><div class="direct" id="direct" hidden>En direct</div><button type="button" class="icone" id="openSettings" aria-label="Réglages"><svg aria-hidden="true" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="flex:none"><path d="M4 7h9M19 7h1M4 17h1M11 17h9"></path><circle cx="16" cy="7" r="2.6"></circle><circle cx="8" cy="17" r="2.6"></circle></svg></button></header>
-<main aria-live="off">
-<h1 class="titre" id="titre"></h1>
-<div class="depart" id="depart"></div>
-<p class="direction" id="direction"></p>
-</main>
-</div>
-<section class="bas">
-<div class="infos" id="infos"></div>
-<button type="button" class="planb" id="planb" hidden><span class="planb-texte" id="planbTexte"></span><svg aria-hidden="true" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" style="flex:none"><path d="M9 5l7 7-7 7"></path></svg></button>
-<div class="menu" role="group" aria-label="Trajet"><button type="button" class="onglet" data-mode="auto">Auto</button><button type="button" class="onglet" data-mode="matin">Matin</button><button type="button" class="onglet" data-mode="soir">Soir</button></div>
-</section>
-</div>
-</div>
+<div id="jauge" style="position:absolute;height:100svh;visibility:hidden" aria-hidden="true"></div>
+<div class="ecran" id="trajet"><div class="scene">
+<svg class="paysage" id="paysage" viewBox="0 0 440 956" width="440" height="956" aria-hidden="true"></svg>
+<header class="entete"><label class="verre pilule"><span class="une" id="gare"></span><svg class="i" viewBox="0 0 16 22" aria-hidden="true"><path d="M3 8l5-5 5 5M3 14l5 5 5-5"/></svg><select id="mode" aria-label="Choisir le trajet"><option value="auto">Automatique</option><option value="matin">Matin</option><option value="soir">Soir</option></select></label>
+<button type="button" class="verre rond" id="refresh" aria-label="Actualiser"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M19.5 12a7.5 7.5 0 1 1-2.400-5.5L19.5 9M19.5 4v5h-5"/></svg></button></header>
+<main class="haut"><h1 class="titre" id="titre"></h1><div class="depart" id="depart"></div><p class="direction"><span class="une" id="direction"></span><svg class="i ondes" id="direct" viewBox="0 0 30 24" role="img" aria-label="En direct" hidden><use href="#i-direct"/></svg></p></main>
+<section class="infos" id="infos"></section>
+<button type="button" class="planb verre" id="planb" hidden><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><use id="planbIcone" href="#i-plan"/></svg><span class="planb-texte" id="planbTexte"></span><svg class="i" id="planbFleche" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
+</div></div>
 
-<dialog id="feuille" aria-label="Plan B"><div class="feuille"><div id="feuilleCorps" class="feuille-corps"></div><div class="actions"><button type="button" class="action" id="fermer">Fermer</button></div></div></dialog>
+<main class="page" id="horaires" hidden><h1 class="grand-titre">Horaires</h1>
+<div class="segments" role="group" aria-label="Sens"><button type="button" data-sens="matin">Aller</button><button type="button" data-sens="soir">Retour</button></div>
+<div class="carte"><div class="rang"><label for="jour">Jour</label><input id="jour" type="date" required></div><div class="rang"><label for="des">À partir de</label><input id="des" type="time" required></div></div>
+<h2 class="groupe" id="listeTitre"></h2><div class="carte" id="liste" aria-live="polite"></div>
+<p class="note" id="listeNote" hidden>Horaires prévus, sans les retards ni les suppressions : revérifie la veille.</p></main>
 
-<dialog id="settings" aria-label="Réglages"><form method="dialog" class="reglages"><h1 class="feuille-titre" tabindex="-1" autofocus>Réglages</h1>
-<div class="groupe"><h2 class="sous-titre">Ton trajet</h2><div class="menu" role="group" aria-label="Quel trajet"><button type="button" class="onglet" data-trajet="habituel">Habituel</button><button type="button" class="onglet" data-trajet="autre">Autre trajet</button></div><div class="ligne-reglage" data-si="autre"><label for="de">Départ</label><select class="champ champ-gare" id="de"></select></div><div class="ligne-reglage" data-si="autre"><label for="vers">Arrivée</label><select class="champ champ-gare" id="vers"></select></div></div>
-<div class="groupe"><h2 class="sous-titre">Voir un autre jour</h2><div class="ligne-reglage" data-si="autre"><label for="heure">Aller à partir de</label><input class="champ" id="heure" type="time"></div><div class="ligne-reglage" data-si="autre"><label for="heure2">Retour à partir de</label><input class="champ" id="heure2" type="time"></div><div class="ligne-reglage"><label for="jour">Jour</label><input class="champ champ-date" id="jour" type="date"><button type="button" class="champ champ-voir" id="voirJour">Voir</button></div></div>
-<div class="groupe" data-si="habituel"><h2 class="sous-titre">Tes trains habituels</h2><div class="ligne-reglage"><label for="h1">Gujan → Talence</label><input class="champ" id="h1" type="time"></div><div class="ligne-reglage"><label for="h2">Talence → Blanquefort</label><input class="champ" id="h2" type="time"></div><div class="ligne-reglage"><label for="h3">Blanquefort → Pessac</label><input class="champ" id="h3" type="time"></div><div class="ligne-reglage"><label for="h4">Pessac → Gujan</label><input class="champ" id="h4" type="time"></div></div>
-<div class="groupe"><h2 class="sous-titre">En minutes</h2><div class="ligne-reglage" data-si="habituel"><label for="seuil">Plan B si retard de</label><input class="champ" id="seuil" type="number" min="1" max="60" inputmode="numeric"></div><div class="ligne-reglage"><label for="corresp">Pour changer de train</label><input class="champ" id="corresp" type="number" min="1" max="30" inputmode="numeric"></div></div>
-<div class="groupe"><div class="ligne-reglage"><span>Relevé SNCF de <span class="num" id="maj">--:--</span></span><button type="button" class="champ champ-large" id="refresh">Actualiser</button></div><p class="petit">Données SNCF (ODbL) : <a href="https://trainnomade.fr/api/" target="_blank" rel="noopener">Train Nomade</a> et <a href="https://transitous.org/sources/" target="_blank" rel="noopener">Transitous</a>. <a href="https://github.com/booga35000/horaire-mon-train/issues" target="_blank" rel="noopener">Contact</a>.</p></div>
-<div class="actions"><button type="button" class="action action2" id="annuler">Annuler</button><button type="submit" class="action" value="save">Enregistrer</button></div></form></dialog>
+<main class="page" id="reglages" hidden><h1 class="grand-titre">Réglages</h1>
+<div class="carte" id="choixTrajet"><div class="rang"><span>Trajet</span><span class="valeur"><span class="une"></span><svg class="i" viewBox="0 0 16 22" aria-hidden="true"><path d="M3 8l5-5 5 5M3 14l5 5 5-5"/></svg></span><select id="quel" aria-label="Trajet"><option value="habituel">Habituel</option><option value="autre">Autre trajet</option></select></div>
+<div class="rang" data-si="autre"><span>Départ</span><span class="valeur"><span class="une"></span><svg class="i" viewBox="0 0 16 22" aria-hidden="true"><path d="M3 8l5-5 5 5M3 14l5 5 5-5"/></svg></span><select id="de" aria-label="Départ"></select></div>
+<div class="rang" data-si="autre"><span>Arrivée</span><span class="valeur"><span class="une"></span><svg class="i" viewBox="0 0 16 22" aria-hidden="true"><path d="M3 8l5-5 5 5M3 14l5 5 5-5"/></svg></span><select id="vers" aria-label="Arrivée"></select></div></div>
+<h2 class="groupe" data-si="habituel">Tes trains habituels</h2>
+<div class="carte" data-si="habituel"><div class="rang"><label for="h1">Gujan → Talence</label><input id="h1" type="time" required></div><div class="rang"><label for="h2">Talence → Blanquefort</label><input id="h2" type="time" required></div><div class="rang"><label for="h3">Blanquefort → Pessac</label><input id="h3" type="time" required></div><div class="rang"><label for="h4">Pessac → Gujan</label><input id="h4" type="time" required></div></div>
+<h2 class="groupe">En minutes</h2>
+<div class="carte"><div class="rang" data-si="habituel"><span>Plan B si retard de<strong id="seuil"></strong></span><span class="pas" data-pas="seuilRetardMin" data-max="60"></span></div><div class="rang"><span>Pour changer de train<strong id="corresp"></strong></span><span class="pas" data-pas="correspondanceMin" data-max="30"></span></div></div>
+<h2 class="groupe">D'où viennent les horaires</h2>
+<div class="carte"><div class="rang"><span>Relevé SNCF</span><span id="maj">--:--</span></div>
+<a class="rang" href="https://trainnomade.fr/api/" target="_blank" rel="noopener">Train Nomade (direct)</a><a class="rang" href="https://transitous.org/sources/" target="_blank" rel="noopener">Transitous (prévu, trams)</a><a class="rang" href="https://github.com/booga35000/horaire-mon-train/issues" target="_blank" rel="noopener">Signaler un problème</a></div>
+<p class="note">Données SNCF, licence ODbL. En cas de doute, l'affichage en gare fait foi.</p></main>
+
+<nav class="menu verre" aria-label="Menu"><button type="button" data-onglet="trajet"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-train"/></svg>Trajet</button><button type="button" data-onglet="horaires"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-heure"/></svg>Horaires</button><button type="button" data-onglet="reglages"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-roue"/></svg>Réglages</button></nav>
+
+<dialog id="feuille" aria-labelledby="feuilleTitre"><div class="poignee"><button type="button" id="fermer" aria-label="Fermer"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M5.5 5.5l13 13M18.5 5.5l-13 13"/></svg></button><h2 id="feuilleTitre" tabindex="-1" autofocus></h2></div><div id="feuilleCorps"></div></dialog>
 
 <script>
 // ======================= CONFIGURATION PAR DÉFAUT =======================
@@ -1190,81 +1222,101 @@ function composerErreur(message, releve) {
 }
 
 // ---------- Écriture dans la page ----------
-// Dans Safari, la zone de l'heure prend la couleur de fond de la page : elle doit prolonger le ciel.
-// Page défilée, le ciel est déjà derrière l'heure et ce fond ne se voit plus qu'en bas : il prolonge alors le bas de l'écran.
+let onglet = "trajet";
+// Dans Safari, la zone de l'heure prend la couleur de fond de la page : elle doit prolonger le ciel, ou la page affichée.
 function fondDuHaut() {
-  const c = getComputedStyle(document.body).getPropertyValue($("#settings").open || window.scrollY > 20 ? "--sol" : "--ciel1").trim();
+  const c = getComputedStyle(document.body).getPropertyValue(onglet !== "trajet" ? "--page" : window.scrollY > 20 ? "--sol" : "--ciel1").trim();
   document.documentElement.style.backgroundColor = c;
   $("meta[name=theme-color]").content = c;
 }
-const ecrire = (el, html) => { if (el.dataset.html !== html) { el.innerHTML = html; el.dataset.html = html; } };
+const ecrire = (el, html) => { if (el.dataset.html === html) return false; el.innerHTML = html; el.dataset.html = html; return true; };
+// Un texte trop long rétrécit un peu, plutôt que d'être coupé
+function tenir(racine) {
+  for (const el of racine.matches(".une") ? [racine] : racine.querySelectorAll(".une")) {
+    el.style.fontSize = "";
+    const r = el.clientWidth / el.scrollWidth;
+    if (r < 1) el.style.fontSize = Math.max(.75, r * .99) * parseFloat(getComputedStyle(el).fontSize) + "px";
+  }
+}
 let dernierEcran = null, premierTrain = true;
 
-const listeArrets = (l) => `<ol class="arrets">${l.map((a, i) => `<li class="arret ${i === 0 ? "g" : i === l.length - 1 ? "d" : "m"}${l.length === 3 && a.nom.length > 12 ? " large" : ""}"><div class="arret-heure">${esc(a.h)}</div><div class="arret-nom">${esc(a.nom)}</div></li>`).join("")}</ol>`;
-function dessinerSuivi({ n, x, prochain }) {
-  const pc = (i) => (i / n * 100).toFixed(1) + "%";
-  return `<div class="suivi" aria-hidden="true"><i class="reste"></i><i style="left:0;width:${pc(x)}"></i>`
-    + Array.from({ length: n + 1 }, (_, i) => `<b class="${i < prochain ? "passe" : ""}${i === 0 || i === n ? " bout" : ""}" style="left:${pc(i)}"></b>`).join("")
-    + `<svg style="left:${pc(x)}" width="38" height="24" viewBox="0 0 38 24"><rect x="1" y="1" width="36" height="22" rx="8" fill="var(--clair)" stroke="var(--sol)" stroke-width="2"/><path d="M8 8h5v6H8zM16.500 8h5v6h-5zM25 8h4q3 2 3 6h-7z" fill="var(--sol)"/></svg></div>`;
+// La ligne des arrêts : un rond par arrêt affiché ou, dans le train, tous les arrêts et le petit train qui avance.
+function dessinerLigne(arrets, suivi) {
+  const n = suivi ? suivi.n : arrets.length - 1, pc = (i) => (i / n * 100).toFixed(1) + "%";
+  return `<div class="trait" aria-hidden="true"><i${suivi ? ' style="opacity:.4"' : ""}></i>${suivi ? `<i style="right:auto;width:${pc(suivi.x)}"></i>` : ""}`
+    + Array.from({ length: n + 1 }, (_, i) => `<b class="${(suivi ? i < suivi.prochain : arrets[i].fait) ? "fait" : ""}${suivi && i && i < n ? " petit" : ""}" style="left:${pc(i)}"></b>`).join("")
+    + (suivi ? `<span style="left:${pc(suivi.x)}"><svg class="i" viewBox="0 0 24 24"><use href="#i-train"/></svg></span>` : "") + `</div>`
+    + `<ol class="arrets arrets-${arrets.length}">${arrets.map((a) => `<li class="arret${arrets.length === 3 && a.nom.length > 12 ? " large" : ""}"><div class="arret-heure">${esc(a.h)}</div><div class="une">${esc(a.nom)}</div></li>`).join("")}</ol>`;
 }
 
 function peindre(e) {
   dernierEcran = e;
-  const ecran = $("#ecran");
+  const scene = $("#trajet");
   const cle = [e.ambiance, e.lieu, e.vehicule].join();
-  if (ecran.dataset.paysage !== cle) { // le paysage n'est redessiné que s'il change
-    ecran.dataset.paysage = cle;
+  if (scene.dataset.paysage !== cle) { // le paysage n'est redessiné que s'il change
+    scene.dataset.paysage = cle;
     const entree = premierTrain && (e.vehicule === "train" || e.vehicule === "tram") ? ' class="tr"' : "";
     if (entree) premierTrain = false;
     $("#paysage").innerHTML = `<use href="#ciel-${e.ambiance}"/><g transform="translate(0 32)"><use href="#lieu-${e.lieu}"/></g>`
       + (e.ambiance === "pluie" ? `<use href="#pluie"/>` : "")
-      + `<g transform="translate(0 32)"><use href="#sol"/>${e.vehicule ? `<use${entree} href="#vehicule-${e.vehicule}"/>` : ""}</g>`;
+      + `<g transform="translate(0 32)"><use href="#sol"/></g><use href="#vagues"/>${e.vehicule ? `<g transform="translate(0 32)"><use${entree} href="#vehicule-${e.vehicule}"/></g>` : ""}`;
   }
   const classes = `${e.ambiance} etat-${e.etat}`;
   if (document.body.className !== classes) {
     document.body.className = classes;
+    document.documentElement.style.colorScheme = e.ambiance === "soir" ? "dark" : "light"; // calendrier et menus de l'iPhone
     fondDuHaut();
   }
   $("#gare").textContent = e.gare;
-  $("#direct").hidden = !e.direct;
+  $("#direct").toggleAttribute("hidden", !e.direct);
   const titre = $("#titre");
-  ecrire(titre, `<span class="bloc">${esc(e.titre)}</span>` + (e.mot
+  ecrire(titre, `<span class="une">${esc(e.titre)}</span>` + (e.mot
     ? `<span class="mot${e.mot.length > 5 ? " mot-long" : ""}">${esc(e.mot)}</span>`
     : `<span class="compte"><span class="minutes">${e.minutes}</span><span class="min">min</span></span>`));
   titre.setAttribute("aria-label", `${e.titre} ${e.mot || (e.minutes ? `${e.minutes} minutes` : "")}, ${e.etiquette}`);
   ecrire($("#depart"), (e.habituelle && !e.mot ? `<s class="habituelle">${e.habituelle}</s>` : "") + (e.heure ? `<span class="heure">${e.heure}</span>` : "")
     + `<span class="etiquette">${esc(e.etiquette)}</span>` + (e.voie ? `<span class="voie">Voie ${esc(e.voie)}</span>` : ""));
   $("#direction").textContent = e.direction;
-  const n = e.arrets.length;
-  ecrire($("#infos"), (n ? e.suivi ? dessinerSuivi(e.suivi) + listeArrets(e.arrets) : `<div class="trait" aria-hidden="true">${e.arrets.map((a) => `<span class="point${a.fait ? " fait" : ""}"></span>`).join('<span class="segment"></span>')}</div>
-    ${listeArrets(e.arrets)}` : "")
-    + `<p class="consigne">${e.consigne.map((l) => `<span>${l}</span>`).join("")}</p>`);
+  ecrire($("#infos"), (e.arrets.length > 1 ? dessinerLigne(e.arrets, e.suivi) : "") + `<p class="consigne">${e.consigne.map((l) => `<span class="une">${l}</span>`).join("")}</p>`);
   $("#planb").hidden = !e.bouton;
-  if (e.bouton) ecrire($("#planbTexte"), `<span class="planb-petit">${e.bouton.petit}</span><span class="planb-grand">${e.bouton.grand}</span>`);
-  if (e.feuille) ecrire($("#feuilleCorps"), `<h2 class="feuille-titre">${e.feuille.titre}</h2>` + e.feuille.options.map((o) =>
-    `<div class="option"><h3 class="option-titre">${esc(o.titre)}</h3>${o.note ? `<p class="petit">${esc(o.note)}</p>` : ""}<ol class="etapes">${o.etapes.map(([h, t, direct]) =>
-      `<li class="etape"><span class="etape-heure">${h}</span><span>${t}${direct === undefined || jourVu ? "" : `<span class="source">${direct ? "En direct" : "Horaire prévu"}</span>`}</span></li>`).join("")}</ol></div>`).join("")
-    + `<p class="petit">${e.feuille.ter ? `Ton train : TER ${esc(e.feuille.ter)}<br>` : ""}${jourVu ? "Horaires prévus, sans les retards" : releve ? `Relevé SNCF de ${num(releve)}` : ""}</p>`);
-  else if ($("#feuille").open) $("#feuille").close();
+  if (e.bouton) {
+    ecrire($("#planbTexte"), `<span class="une planb-grand">${e.bouton.grand}</span><span class="une">${e.bouton.petit}</span>`);
+    $("#planbIcone").setAttribute("href", e.bouton.action ? "#i-refaire" : "#i-plan");
+    $("#planbFleche").toggleAttribute("hidden", !!e.bouton.action);
+  }
+  if (onglet === "trajet") tenir(scene);
+  if (e.feuille) {
+    $("#feuilleTitre").textContent = e.feuille.titre;
+    ecrire($("#feuilleCorps"), e.feuille.options.map((o) =>
+      `<h3 class="groupe">${esc(o.titre)}</h3><div class="carte">${o.note ? `<p class="rang">${esc(o.note)}</p>` : ""}<ol>${o.etapes.map(([h, t, direct]) =>
+        `<li class="rang etape"><b>${h}</b><span>${t}${direct === undefined ? "" : `<span class="source"><svg class="i" viewBox="0 0 ${direct ? 30 : 24} 24" aria-hidden="true"><use href="#i-${direct ? "direct" : "heure"}"/></svg>${direct ? "En direct" : "Horaire prévu"}</span>`}</span></li>`).join("")}</ol></div>`).join("")
+      + `<p class="note">${e.feuille.ter ? `Ton train : TER ${esc(e.feuille.ter)}<br>` : ""}${releve ? `Relevé SNCF de ${num(releve)}` : ""}</p>`);
+  } else if ($("#feuille").open) $("#feuille").close();
+}
+function patienter() {
+  const soir = new Date().getHours() >= 13;
+  peindre({ ambiance: soir ? "soir" : "matin", lieu: soir ? "vignes" : "bassin", vehicule: null, etat: "neutre", gare: "Mon Train", titre: "Je cherche ton train",
+    mot: "Un instant", etiquette: "Relevé SNCF en cours", direction: "", arrets: [], consigne: [], bouton: null, feuille: null });
 }
 
 function afficherSegment() {
-  document.querySelectorAll(".onglet[data-mode]").forEach((b) => {
-    const actif = b.dataset.mode === (jourVu ? sensVu() : mode);
-    b.setAttribute("aria-pressed", String(actif));
-    b.classList.toggle("actif", actif);
-    b.textContent = b.dataset.mode === "auto" ? jourVu ? "Aujourd'hui" : "Auto" : b.dataset.mode === "matin" ? autre() ? "Aller" : "Matin" : autre() ? "Retour" : "Soir";
-  });
+  const [, aller, retour] = $("#mode").options;
+  aller.textContent = autre() ? "Aller" : "Matin";
+  retour.textContent = autre() ? "Retour" : "Soir";
+  $("#mode").value = mode;
 }
 
 // L'écran est dessiné pour 440 points de large : on l'ajuste aux autres téléphones.
 function ajuster() {
-  const z = Math.min(1, document.documentElement.clientWidth / 440);
+  const z = Math.min(1, document.documentElement.clientWidth / 440), style = document.documentElement.style;
   // Dans un onglet Safari, l'heure de l'iPhone est au-dessus de la page : la marge prévue pour elle est inutile.
   const haut = navigator.standalone || matchMedia("(display-mode: standalone)").matches ? 0 : 52;
-  document.documentElement.style.setProperty("--haut", haut + "px");
-  document.documentElement.style.setProperty("--z", z);
-  document.documentElement.style.setProperty("--h", Math.max(956, Math.floor(window.innerHeight / z) + haut) + "px");
+  // En plein écran, l'iPhone annonce parfois une hauteur trop petite au démarrage : on prend celle de l'écran.
+  const place = Math.floor((haut ? $("#jauge").clientHeight : Math.max(window.innerHeight, screen.height)) / z) + haut, serre = Math.min(110, Math.max(0, 956 - place));
+  style.setProperty("--haut", haut + "px");
+  style.setProperty("--z", z);
+  style.setProperty("--t", (serre / 110).toFixed(3));
+  style.setProperty("--h", Math.max(956 - serre, place) + "px");
 }
 
 // ================================= MAIN =================================
@@ -1316,71 +1368,151 @@ async function actualiser() {
 }
 
 // ============================== RÉGLAGES ================================
-function voirJour(jour) {
-  jourVu = jour && jour > enJour(new Date()) ? jour : null;
-  if (jourVu && mode === "auto") mode = "matin";
-  if (!jourVu) mode = "auto";
-  afficherSegment();
-  window.scrollTo(0, 0);
-  actualiser();
-}
-// Choix du trajet dans les Réglages : rien n'est gardé avant « Enregistrer » ou « Voir »
-let choix = "habituel";
+// Chaque changement est gardé tout de suite.
 const noms = Object.keys(TOUTES).sort((a, b) => a.localeCompare(b, "fr"));
 for (const id of ["de", "vers"]) $("#" + id).innerHTML = noms.map((n) => `<option>${esc(n)}</option>`).join("");
-function montrerChoix(c) {
-  choix = c;
-  document.querySelectorAll("[data-trajet]").forEach((b) => { const a = b.dataset.trajet === c; b.classList.toggle("actif", a); b.setAttribute("aria-pressed", String(a)); });
-  document.querySelectorAll("[data-si]").forEach((x) => { x.hidden = x.dataset.si !== c; });
-  verifierGares();
+document.querySelectorAll("[data-pas]").forEach((p) => {
+  const nom = p.parentElement.firstElementChild.firstChild.textContent;
+  p.innerHTML = [[-1, "Moins", "M5 12h14"], [1, "Plus", "M5 12h14M12 5v14"]].map(([d, t, trace]) => `<button type="button" aria-label="${nom} : ${t.toLowerCase()}" data-d="${d}"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="${trace}"/></svg></button>`).join("");
+  p.onclick = (ev) => {
+    const b = ev.target.closest("button");
+    if (!b) return;
+    reglages[p.dataset.pas] = Math.min(+p.dataset.max, Math.max(1, reglages[p.dataset.pas] + +b.dataset.d));
+    garderReglages();
+  };
+});
+function montrerReglages() {
+  $("#quel").value = trajet.actif ? "autre" : "habituel"; $("#de").value = trajet.de; $("#vers").value = trajet.vers;
+  document.querySelectorAll("[data-si]").forEach((x) => { x.hidden = x.dataset.si !== $("#quel").value; });
+  document.querySelectorAll("#choixTrajet select").forEach((s) => { s.parentElement.querySelector(".une").textContent = s.selectedOptions[0].textContent; });
+  ["h1", "h2", "h3", "h4"].forEach((id, i) => ($("#" + id).value = reglages.heures[i]));
+  $("#seuil").textContent = reglages.seuilRetardMin + " min";
+  $("#corresp").textContent = reglages.correspondanceMin + " min";
 }
-function verifierGares() { $("#vers").setCustomValidity(choix === "autre" && $("#de").value === $("#vers").value ? "Choisis deux gares différentes" : ""); }
-document.querySelectorAll("[data-trajet]").forEach((b) => (b.onclick = () => montrerChoix(b.dataset.trajet)));
-$("#de").onchange = $("#vers").onchange = verifierGares;
-function garderTrajet() {
-  const avant = cleTrajet();
-  trajet = choix === "autre" ? { actif: true, de: $("#de").value, vers: $("#vers").value, heure: $("#heure").value || TRAJET.heure, heure2: $("#heure2").value || TRAJET.heure2 } : { ...trajet, actif: false };
+function garderReglages() { store.set("reglages", reglages); montrerReglages(); actualiser(); }
+["h1", "h2", "h3", "h4"].forEach((id, i) => ($("#" + id).onchange = (ev) => {
+  reglages.heures = reglages.heures.map((h, j) => j === i ? ev.target.value || DEFAUTS.heures[i] : h);
+  garderReglages();
+}));
+$("#quel").onchange = () => garderTrajet({ actif: $("#quel").value === "autre" });
+// Deux fois la même gare : on échange les deux
+$("#de").onchange = () => garderTrajet({ de: $("#de").value, vers: $("#de").value === trajet.vers ? trajet.de : trajet.vers });
+$("#vers").onchange = () => garderTrajet({ vers: $("#vers").value, de: $("#vers").value === trajet.de ? trajet.vers : trajet.de });
+function garderTrajet(x) {
+  trajet = { ...trajet, ...x };
   store.set("trajet", trajet);
-  if (cleTrajet() === avant) return;
   dernier = null; etat = null; mode = "auto"; // les infos reçues étaient celles de l'autre trajet
   lignesSuivies.clear();
-  afficherSegment();
+  afficherSegment(); montrerReglages(); patienter();
+  actualiser();
 }
-let dateChoisie = false;
-$("#jour").addEventListener("change", () => { dateChoisie = true; });
-$("#voirJour").onclick = () => { if (!$("#vers").reportValidity()) return; garderTrajet(); const j = $("#jour").value; $("#settings").close(""); voirJour(j); };
 
-function ouvrirReglages() {
-  const dans = (n) => { const d = new Date(); d.setDate(d.getDate() + n); return enJour(d); };
-  $("#jour").min = dans(0); $("#jour").max = dans(90);
-  $("#jour").value = jourVu || dans(1);
-  dateChoisie = false;
-  $("#de").value = trajet.de; $("#vers").value = trajet.vers; $("#heure").value = trajet.heure; $("#heure2").value = trajet.heure2;
-  montrerChoix(trajet.actif ? "autre" : "habituel");
-  ["h1", "h2", "h3", "h4"].forEach((id, i) => ($("#" + id).value = reglages.heures[i] || ""));
-  $("#seuil").value = reglages.seuilRetardMin;
-  $("#corresp").value = reglages.correspondanceMin;
-  $("#settings").returnValue = "";
-  $("#settings").showModal();
-  fondDuHaut();
+// ============================== HORAIRES ================================
+async function listeHoraires(sens, jour, heure) {
+  const [de, vers] = autre() ? bouts(sens) : sens === "soir" ? [BLANQUEFORT, GUJAN] : [GUJAN, BLANQUEFORT];
+  const [H, M] = heure.split(":").map(Number), debut = minuit(jour), auj = jour === enJour(new Date());
+  debut.setHours(H, M - M % 10, 0, 0);
+  let feed, prevu = null, souci = null;
+  try { prevu = await lirePrevu(jour, de, vers, debut, true); } catch (e) { souci = e; }
+  if (auj) {
+    let direct = null;
+    try { direct = await charger(); } catch (e) { if (!prevu) throw e; }
+    if (direct) { feed = { ...direct, passages: [...direct.passages] }; if (prevu) fusionner(feed, prevu); }
+  }
+  feed = feed || prevu;
+  if (!feed) throw souci;
+  let depuis = minuit(jour); depuis.setHours(H, M, 0, 0);
+  if (auj) depuis = max(depuis, plusMin(new Date(), -1));
+  // Tous les départs, chacun avec sa meilleure arrivée : direct, ou avec un changement
+  const corr = reglages.correspondanceMin, relais = RELAIS.filter((g) => g !== de && g !== vers), trajets = new Map();
+  const bons = (a, b) => directs(feed, a, b).filter((x) => !x.annule);
+  const garder = (x, y) => {
+    const t = { x, y, fin: (y || x).arrivee, marge: y ? minEntre(x.arrivee, y.depart) : Infinity }, vu = trajets.get(x.numero);
+    if (!vu || t.fin < vu.fin || (+t.fin === +vu.fin && t.marge > vu.marge)) trajets.set(x.numero, t);
+  };
+  for (const x of bons(de, vers)) if (x.depart >= depuis) garder(x, null);
+  for (const g of relais) {
+    const suite = bons(g, vers);
+    for (const x of bons(de, g)) {
+      const y = x.depart >= depuis && suite.find((s) => s.numero !== x.numero && s.depart >= plusMin(x.arrivee, corr));
+      if (y) garder(x, y);
+    }
+  }
+  const lignes = [...trajets.values()].sort((a, b) => a.x.depart - b.x.depart).slice(0, 12).map(({ x, y, fin }) => {
+    const prevu = feed.prevu || x.sansInfo;
+    return { quand: +x.depart, depart: hhmm(x.depart), arrivee: hhmm(fin),
+      detail: y ? `Change à ${COURT[y.de]}, départ ${hhmm(y.depart)}` : "Direct",
+      note: x.retard ? `+${x.retard} min` : prevu ? "Prévu" : "À l'heure", etat: x.retard ? "retard" : prevu ? "neutre" : "heure" };
+  });
+  const fin = lignes.length ? lignes[lignes.length - 1].quand : Infinity, vus = new Set();
+  for (const g of [vers, ...relais]) for (const x of directs(feed, de, g)) {
+    if (!x.annule || x.departPrevu < depuis || +x.departPrevu > fin || vus.has(x.numero)) continue;
+    vus.add(x.numero);
+    lignes.push({ quand: +x.departPrevu, depart: hhmm(x.departPrevu), arrivee: null, detail: `Direction ${x.direction}`, note: "Supprimé", etat: "supprime" });
+  }
+  return { de: COURT[de], vers: COURT[vers], lignes: lignes.sort((a, b) => a.quand - b.quand) };
 }
-$("#settings").addEventListener("close", () => {
+let sens = null, heureChoisie = false, demande = 0, attente;
+const lignesTrains = (r) => r.lignes.map((l) => `<div class="rang train etat-${l.etat}"><div>${l.etat === "supprime" ? `<s>${l.depart}</s>` : l.depart}${l.arrivee ? `<svg class="i" viewBox="0 0 24 24" role="img" aria-label="arrivée"><path d="M4 12h16M14 6l6 6-6 6"/></svg>${l.arrivee}` : ""}<em>${esc(l.note)}</em></div><p>${esc(l.detail)}</p></div>`).join("");
+function montrerHoraires(attendre = 0) {
+  const auj = enJour(new Date()), jour = $("#jour");
+  sens ??= dernierEcran && dernierEcran.ambiance === "soir" ? "soir" : "matin";
+  jour.min = auj; jour.max = enJour(plusMin(new Date(), 90 * 1440));
+  if (!jour.value || jour.value < auj) jour.value = auj;
+  if (!heureChoisie || !$("#des").value) $("#des").value = jour.value === auj ? hhmm(new Date()) : hhmm(plusMin(aujourdhuiA(autre() ? heureVue(sens) : reglages.heures[sens === "soir" ? 2 : 0]), -30));
+  document.querySelectorAll("[data-sens]").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.sens === sens)));
+  $("#listeNote").hidden = jour.value === auj;
+  const [de, vers] = autre() ? bouts(sens) : sens === "soir" ? [BLANQUEFORT, GUJAN] : [GUJAN, BLANQUEFORT], ce = ++demande;
+  $("#listeTitre").textContent = `${COURT[de]} → ${COURT[vers]}`;
+  $("#liste").innerHTML = `<p class="rang">Je cherche les trains</p>`;
+  clearTimeout(attente);
+  attente = setTimeout(async () => { // le temps de finir de tourner la molette
+    let html;
+    try {
+      const r = await listeHoraires(sens, jour.value, $("#des").value);
+      html = r.lignes.length ? lignesTrains(r) : `<p class="rang">Aucun train trouvé. Essaie une autre heure ou un autre jour.</p>`;
+    } catch (e) { html = `<p class="rang">${e.message === HORS_LIGNE ? "Pas de connexion. Vérifie ton réseau." : esc(e.message)}</p>`; }
+    if (ce === demande) $("#liste").innerHTML = html;
+  }, attendre);
+}
+document.querySelectorAll("[data-sens]").forEach((b) => (b.onclick = () => { sens = b.dataset.sens; montrerHoraires(); }));
+$("#jour").onchange = () => { heureChoisie = false; montrerHoraires(350); };
+$("#des").onchange = () => { heureChoisie = true; montrerHoraires(350); };
+
+// ================================ MENU ==================================
+function allerA(o) {
+  onglet = o;
+  document.querySelectorAll("[data-onglet]").forEach((b, i) => {
+    const ici = b.dataset.onglet === o;
+    if (ici) { b.setAttribute("aria-current", "page"); $(".menu").style.setProperty("--n", i); } else b.removeAttribute("aria-current");
+    $("#" + b.dataset.onglet).hidden = !ici;
+  });
+  window.scrollTo(0, 0);
   fondDuHaut();
-  if ($("#settings").returnValue !== "save") return;
-  reglages.heures = ["h1", "h2", "h3", "h4"].map((id, i) => $("#" + id).value || DEFAUTS.heures[i]);
-  reglages.seuilRetardMin = +$("#seuil").value || DEFAUTS.seuilRetardMin;
-  reglages.correspondanceMin = +$("#corresp").value || DEFAUTS.correspondanceMin;
-  store.set("reglages", reglages);
-  garderTrajet();
-  if (dateChoisie) voirJour($("#jour").value); else actualiser();
-});
-$("#openSettings").onclick = ouvrirReglages;
-$("#annuler").onclick = () => $("#settings").close("");
+  if (o === "trajet") tenir($("#trajet"));
+  if (o === "horaires") montrerHoraires();
+  if (o === "reglages") montrerReglages();
+}
+document.querySelectorAll("[data-onglet]").forEach((b) => (b.onclick = () => allerA(b.dataset.onglet)));
+$("#mode").onchange = () => { mode = $("#mode").value; afficher(); actualiser(); };
 $("#refresh").onclick = actualiser;
-$("#planb").onclick = () => dernierEcran.bouton.action ? dernierEcran.bouton.action() : (window.scrollTo(0, 0), $("#feuille").showModal());
-$("#fermer").onclick = () => $("#feuille").close();
-$("#feuille").addEventListener("click", (ev) => { if (ev.target === $("#feuille")) $("#feuille").close(); });
-document.querySelectorAll(".onglet[data-mode]").forEach((b) => (b.onclick = () => { mode = b.dataset.mode; if (mode === "auto") jourVu = null; afficherSegment(); afficher(); actualiser(); }));
+
+// La feuille du plan B : se ferme par la croix, en touchant à côté, ou en la tirant vers le bas
+const feuille = $("#feuille");
+function fermerFeuille() { feuille.style.transform = ""; feuille.classList.add("part"); setTimeout(() => { feuille.close(); }, 240); }
+feuille.addEventListener("close", () => { feuille.classList.remove("part"); feuille.style.transform = ""; });
+$("#planb").onclick = () => { if (dernierEcran.bouton.action) dernierEcran.bouton.action(); else { feuille.showModal(); feuille.scrollTop = 0; } };
+$("#fermer").onclick = fermerFeuille;
+feuille.addEventListener("click", (ev) => { if (ev.target === feuille) fermerFeuille(); });
+let tire = null;
+$(".poignee").addEventListener("pointerdown", (ev) => { if (!ev.target.closest("button")) { tire = ev.clientY; ev.currentTarget.setPointerCapture(ev.pointerId); } });
+$(".poignee").addEventListener("pointermove", (ev) => { if (tire !== null) feuille.style.transform = `translateY(${Math.max(0, ev.clientY - tire)}px)`; });
+for (const fin of ["pointerup", "pointercancel"]) $(".poignee").addEventListener(fin, (ev) => {
+  if (tire === null) return;
+  if (fin === "pointerup" && ev.clientY - tire > 90) fermerFeuille(); else feuille.style.transform = "";
+  tire = null;
+});
+
 document.addEventListener("visibilitychange", () => { if (!document.hidden) actualiser(); });
 window.addEventListener("resize", ajuster);
 window.addEventListener("scroll", fondDuHaut, { passive: true });
@@ -1388,7 +1520,7 @@ setInterval(() => { if (!document.hidden) actualiser(); }, 60000);
 setInterval(async () => {
   if (document.hidden || enCours) return;
   // En route, on relit ta position plus souvent : le petit train avance avec toi
-  if (enRoute && !DEMO && etat && !jourVu) { const vu = etat, pos = await position(); if (etat === vu && pos) etat.pos = pos; }
+  if (enRoute && !DEMO && etat) { const vu = etat, pos = await position(); if (etat === vu && pos) etat.pos = pos; }
   afficher();
 }, 10000);
 
@@ -1436,6 +1568,8 @@ function demoTrams(depuis, tranche) {
 
 ajuster();
 afficherSegment();
+patienter();
+allerA("trajet");
 actualiser();
 </script>
 </body>
